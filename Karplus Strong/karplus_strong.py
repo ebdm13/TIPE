@@ -27,7 +27,7 @@ def karplus_strong_with_noise(name, duration, frequency):
 	de duree "duration" """
 	sampling_rate = 44000
 	
-	noise_samples = [random() * 2 - 1 for i in range(frequency)]
+	noise_samples = [random() * 2 - 1 for i in range(sampling_rate/frequency)]
 	pluck_samples = karplus_strong(noise_samples, int(sampling_rate * duration))
 	write(name, sampling_rate, pluck_samples)
 
