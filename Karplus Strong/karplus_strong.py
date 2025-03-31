@@ -1,6 +1,16 @@
 import numpy as np
-from scipy.io.wavfile import write
+from scipy.io import wavfile
 from random import random
+
+def low_pass(samples, a = 0.5):
+	""" Renvoie un passe bas par moyenne mobile
+	de "samples"
+	de constante de lissage "a" """
+	
+	for i in range(len(samples)):
+		samples[i] = a*samples[i] + (1-a)*samples[i-1]
+		
+	return samples
 
 def karplus_strong(waveform, number_samples):
 	""" Renvoie un sons avec la méthode de karplus-strong
@@ -9,12 +19,8 @@ def karplus_strong(waveform, number_samples):
 	de longueur "number_samples" """
 	
 	output_samples = []
-	
 	for _ in range(number_samples // len(waveform)):
-		# Applique le passe bas a "waveform"
-		for i in range(len(waveform)):
-			waveform[i] = (waveform[i] + waveform[(i-1)]) / 2 # Passe bas
-		
+		waveform = low_pass(waveform)
 		output_samples += waveform
 	
 	return np.array(output_samples)
@@ -28,6 +34,6 @@ def karplus_strong_with_noise(name, duration, frequency, sampling_rate = 44100):
 	
 	noise_samples = [random() * 2 - 1 for _ in range(sampling_rate//frequency)]
 	pluck_samples = karplus_strong(noise_samples, int(sampling_rate * duration))
-	write(name, sampling_rate, pluck_samples)
+	wavfile.write(name, sampling_rate, pluck_samples)
 
 karplus_strong_with_noise("output_file.wav", 2, 202)
