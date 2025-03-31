@@ -36,4 +36,4 @@ def karplus_strong_with_noise(name, duration, frequency, sampling_rate = 44100):
 	pluck_samples = karplus_strong(noise_samples, int(sampling_rate * duration))
 	wavfile.write(name, sampling_rate, pluck_samples)
 
-karplus_strong_with_noise("output_file.wav", 2, 202)
+karplus_strong_with_noise("output_file.wav", 2, 220)
