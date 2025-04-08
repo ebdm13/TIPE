@@ -1,7 +1,6 @@
 import numpy as np
+from numpy.random import random
 from scipy.io import wavfile
-from random import random
-from math import sin
 
 def low_pass(samples, a = 0.5, b = 1.0):
 	""" Renvoie un passe bas par moyenne mobile
