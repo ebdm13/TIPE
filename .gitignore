@@ -1,0 +1,5 @@
+*.sublime*
+*.synctex*
+*.log
+*.aux
+*.wav
