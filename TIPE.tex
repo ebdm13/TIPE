@@ -1,15 +1,61 @@
 \input{Latex.Settings.tex}
 
-\title{}
-\author{}
+\title{TIPE: Synthétiseur de sons}
+\author{Nils OGER et Elie BELLOT}
 \date{}
 
 \begin{document}
 	\maketitle
-	\section{$\cal{Z}$-transform}
-	pour tout $s \in \bb{R}^{\bb{N}}$, on définit $\cal{Z}$ par:
-
-	\begin{equation*}
-	 \forall z\in \bb{C}, (\cal{Z}(s))(z) = \sum_{k=0}^{+\infty}{s(k)z^{-k}} \text{ si la série converge} 
-	\end{equation*}
+	\section{Équation d'onde pour une corde tendue}
+	On suppose que corde est sans raideur, sans frottement et de poids négligeable.
+	
+	A l'état initial, la corde est au repos.
+	Puis on applique une tension $T$ au deux extrémité
+	et on déforme la corde dans la direction $y$.
+	
+	On note $y(x,t)$ le déplacement de la corde et $\alpha(x,t)$ l'angle de la tangente de la corde.
+	
+	On a, entre $x$ et $x + \rm{d}x$, les forces $\v{F_1}$ et $\v{F_2}$ de norme $T$ avec
+	\begin{align*}
+		F_{1,x} &= -T\cdot\cos(\alpha(x,t)) \\
+		F_{1,y} &= -T\cdot\sin(\alpha(x,t)) \\
+		F_{2,x} &= T\cdot\cos(\alpha(x+\rm{d}x,t)) \\
+		F_{2,y} &= T\cdot\sin(\alpha(x+\rm{d}x,t)) \\
+	\end{align*}
+	Donc
+	\begin{align*}
+		\v{F_1} &= -T\cdot\cos(\alpha(x,t))\v{e_x} -T\cdot\sin(\alpha(x,t))\v{e_y} \\
+		        &= -T\cdot\cos(\alpha(x,t))\Big(\v{e_x} + \tan(\alpha(x,t))\v{e_y}\Big) \\
+	\end{align*}
+	et 
+	\begin{align*}
+		\v{F_2} &= T\cdot\cos(\alpha(x+\rm{d}x,t))\v{e_x} + T\cdot\sin(\alpha(x+\rm{d}x,t))\v{e_y} \\
+		        &= T\cdot\cos(\alpha(x+\rm{d}x,t))\Big(\v{e_x} + \tan(\alpha(x+\rm{d}x,t))\v{e_y}\Big) \\
+	\end{align*}
+	
+	On suppose que $\alpha$ est dans les petits angles donc
+	$\cos(\alpha) \approx 1$ et $\tan(\alpha) = \pderiv{y}{x}$.
+	
+	Alors
+	\begin{align*}
+		\v{F_1} &= -T\left(\v{e_x} + \pderiv{y}{x}(x,t)\v{e_y}\right) \\
+		\v{F_2} &= T\left(\v{e_x} + \pderiv{y}{x}(x+\rm{d}x,t)\v{e_y}\right) \\
+	\end{align*}
+	D'ou
+	\begin{align*}
+		\v{F_1} + \v{F_2} &= T\left(\pderiv{y}{x}(x+\rm{d}x,t) - \pderiv{y}{x}(x,t)\right)\v{e_y} \\
+		                  &= T\left(\pderiv{y}{x}(x,t) + \pdderiv{y}{x}(x,t)\rm{d}x + o(\rm{d}x) - \pderiv{y}{x}(x,t)\right)\v{e_y} \\
+		                  &= T\left(\pdderiv{y}{x}(x,t)\rm{d}x + o(\rm{d}x)\right)\v{e_y} \\
+		                  &\approx T\pdderiv{y}{x}(x,t)\rm{d}x \cdot \v{e_y} \\
+	\end{align*}
+	
+	Avec la relation fondamental de la dynamique sur $\rm{d}x$, on a
+	\begin{align*}
+		\v{F_1} + \v{F_2} &= \rm{d}m \cdot \v{a} \\
+		                  &= \mu \rm{d}x \cdot \pdderiv{y}{t}(x,t) \v{e_y} \\
+	\end{align*}
+	
+	Donc on a
+	\[ T\pdderiv{y}{x}(x,t) = \mu\pdderiv{y}{t}(x,t) \]
+	\[\boxed{ \pdderiv{y}{x}(x,t) = \frac{1}{v^2}\pdderiv{y}{t}(x,t) }\]
 \end{document}
