@@ -57,5 +57,78 @@
 	
 	Donc on a
 	\[ T\pdderiv{y}{x}(x,t) = \mu\pdderiv{y}{t}(x,t) \]
-	\[\boxed{ \pdderiv{y}{x}(x,t) = \frac{1}{v^2}\pdderiv{y}{t}(x,t) }\]
+	\[\boxed{ \pdderiv{y}{x}(x,t) = \frac{1}{c^2}\pdderiv{y}{t}(x,t) }\]
+
+	\section{Solution de l'équation de d'Alambert}
+	Faisont le changement de variable: $a = x - ct$ et $b = x + ct$.
+	Soit
+	\begin{equation*}
+		\begin{minipage}{0.45\textwidth}
+		\[
+		\begin{array}{rcl}
+			\varphi : \mathbb{R}^2 & \longrightarrow & \mathbb{R}^2 \\
+			(x, t) & \longmapsto & (x - ct, x + ct)
+		\end{array}
+		\]
+		\end{minipage}
+		\hfill
+		\text{et}
+		\hfill
+		\begin{minipage}{0.45\textwidth}
+		\[
+		\begin{array}{rcl}
+			\hat{y} : \mathbb{R}^2 & \longrightarrow & \mathbb{R} \\
+			(a, b) & \longmapsto & y\left( \frac{a + b}{2}, \frac{b - a}{2c} \right)
+		\end{array}
+		\]
+		\end{minipage}
+	\end{equation*}
+
+On a donc:
+\begin{equation*}
+	\boxed{y = \hat{y}	\circ \varphi}
+\end{equation*}
+
+On admet que on peut obtenir les égalitées suivantes avec la formule de dérivation en chaine (programme de deuxième année):
+\begin{equation*}
+	\begin{minipage}{0.45\textwidth}
+		\[ \pdderiv{y}{x} = \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a} \]
+	\end{minipage}
+	\hfill
+	\text{et}
+	\hfill
+	\begin{minipage}{0.45\textwidth}
+		\[ \pdderiv{y}{t} = c^2 \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a} \right) \]
+	\end{minipage}
+\end{equation*}
+
+En remplacant dans l'équation de d'Alambert:
+\begin{align*}
+	\pdderiv{y}{x} &= \frac{1}{c^2}\pdderiv{y}{t} \\
+	\iff \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a}
+		 &= \frac{c^2}{c^2} \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a} \right) \\
+		 \iff \frac{\partial^2 \hat{y}}{\partial a \partial b} &= 0
+\end{align*}
+
+On voit donc que $\pderiv{\hat{y}}{b}$ est une constante par rapport à $a$.
+C'est donc une certaine fonction $f : b \mapsto f(b)$ de $b$.
+i.e:
+\begin{equation*}
+		\pderiv{\hat{y}}{b} = f
+\end{equation*}
+
+En intégrant par rapport à $a$, on voit qu'il existe $g : a \mapsto g(a)$,
+une fonction de $a$ tel que:
+\begin{equation*}
+	\hat{y}	= \int{f(b) \rm{d}b} + g
+\end{equation*}
+
+Autrement dit, il existe $F : \mathbb{R} \rightarrow \mathbb{R}$ et $G : \mathbb{R} \rightarrow \mathbb{R}$ tel que:
+pour tout $(x, t)$:
+\begin{equation*}
+	\boxed{y(x, t) = F(x+ct) + G(x-ct)}	
+\end{equation*}
+
+Ainsi, $y$ est la superposition d'une onde se déplaçant vers la droite: $G$ et
+d'une onde se déplaçant vers la gauche: $F$.
 \end{document}
