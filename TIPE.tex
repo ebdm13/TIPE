@@ -46,7 +46,7 @@
 		\v{F_1} + \v{F_2} &= T\left(\pderiv{y}{x}(x+\rm{d}x,t) - \pderiv{y}{x}(x,t)\right)\v{e_y} \\
 		                  &= T\left(\pderiv{y}{x}(x,t) + \pdderiv{y}{x}(x,t)\rm{d}x + o(\rm{d}x) - \pderiv{y}{x}(x,t)\right)\v{e_y} \\
 		                  &= T\left(\pdderiv{y}{x}(x,t)\rm{d}x + o(\rm{d}x)\right)\v{e_y} \\
-		                  &\approx T\pdderiv{y}{x}(x,t)\rm{d}x \cdot \v{e_y} \\
+		                  &= T\pdderiv{y}{x}(x,t)\rm{d}x \cdot \v{e_y} \\
 	\end{align*}
 	
 	Avec la relation fondamental de la dynamique sur $\rm{d}x$, on a
@@ -92,21 +92,21 @@ On a donc:
 On admet que on peut obtenir les égalitées suivantes avec la formule de dérivation en chaine (programme de deuxième année):
 \begin{equation*}
 	\begin{minipage}{0.45\textwidth}
-		\[ \pdderiv{y}{x} = \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a} \]
+		\[ \pdderiv{y}{x} = \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b} \]
 	\end{minipage}
 	\hfill
 	\text{et}
 	\hfill
 	\begin{minipage}{0.45\textwidth}
-		\[ \pdderiv{y}{t} = c^2 \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a} \right) \]
+		\[ \pdderiv{y}{t} = c^2 \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b} \right) \]
 	\end{minipage}
 \end{equation*}
 
 En remplacant dans l'équation de d'Alambert:
 \begin{align*}
 	\pdderiv{y}{x} &= \frac{1}{c^2}\pdderiv{y}{t} \\
-	\iff \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a}
-		 &= \frac{c^2}{c^2} \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{a} \right) \\
+	\iff \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b}
+		 &= \frac{c^2}{c^2} \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b} \right) \\
 		 \iff \frac{\partial^2 \hat{y}}{\partial a \partial b} &= 0
 \end{align*}
 
