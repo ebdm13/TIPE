@@ -2,9 +2,13 @@
 *.synctex*
 *.log
 *.aux
-*.wav
+
 *.nav
 *.out
 *.snm
 *.toc
+
+*.wav
+
 TIPE.pdf
+Diapo.pdf
