@@ -4,7 +4,7 @@ from scipy.io import wavfile
 
 fs, signal = wavfile.read("output_file.wav")
 w = np.abs(np.fft.fft(signal))
-w = w/np.max(w)
+w /= np.max(w)
 fr = np.fft.fftfreq(len(w)) * fs
 plt.plot(fr, w)
 
