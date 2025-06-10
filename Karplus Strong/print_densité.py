@@ -14,7 +14,7 @@ for i in range(k):
 	plt.semilogy(fr, psd_values, label=f'{round(start/fs,2)} s')
 
 plt.title('Power Spectral Density (PSD)')
-plt.xlabel('Frequency (Hz)')
+plt.xlabel('Fréquence (Hz)')
 plt.ylabel('PSD (V$^2$/Hz)')
 
 plt.legend()
