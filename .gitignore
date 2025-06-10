@@ -3,4 +3,8 @@
 *.log
 *.aux
 *.wav
+*.nav
+*.out
+*.snm
+*.toc
 TIPE.pdf
