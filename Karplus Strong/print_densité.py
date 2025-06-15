@@ -4,7 +4,7 @@ from scipy.io import wavfile
 from scipy.signal import welch
 
 nperseg = 1024
-fs, signal = wavfile.read("output_file.wav")
+fs, signal = wavfile.read("Test/ré_synth.wav")
 
 k = 6
 for i in range(k):
