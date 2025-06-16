@@ -14,6 +14,10 @@
 \usepackage{listings, graphicx, tikz} % Permet d’importer des fichiers, images et graphiques
 \usepackage[straightvoltages, RPvoltages, european, american inductor]{circuitikz} % Permet d’importer des circuits en pgf
 
+\usepackage{tikz}
+\usepackage{pgf}
+\usetikzlibrary{quotes}
+
 %% Paramètres des paquets
 \lstset{
     frame=single, % Paramètre pour listings
@@ -57,7 +61,7 @@
 \renewcommand*{\v}[1]{\overrightarrow{#1}} % Affiche le vecteur #1
 
 
-\title{TIPE: Synthétiseur de sons}
+\title{TIPE: Simulation physique et accoustique d'une corde}
 \author{Nils OGER et Elie BELLOT}
 \date{}
 
@@ -65,9 +69,285 @@
 	\begin{frame}
 	\maketitle{}
 	\end{frame}
+
+    \begin{frame}
+    \frametitle{Introduction}
+    \end{frame}
 	
 	\begin{frame}
-	\frametitle{Titre de frame}
-	Texte de frame
+	\frametitle{Equation des ondes}
+    \begin{columns}
+    \begin{column}{0.5\textwidth}
+        \begin{tikzpicture}[scale=1]
+            \draw[->] (0,0) -- (4,0) node[below] {$x$};
+            \draw[->] (0,0) node[left] {0} -- (0,4) node[left] {$y$};
+
+            \draw (0,0.5) parabola (4, 3);
+
+            \draw[dashed] (0, 0.8) -- (2, 0.8);
+            \draw[dashed] (1.4, 0) -- (1.4, 1.4);
+
+            \draw[dashed] (0, 2) -- (4, 2);
+            \draw[dashed] (3.11, 0) -- (3.11, 3);
+
+            \draw[thick, -Stealth] (1.4, 0.8) -- (0.5, 0.4);
+            \draw[dashed] (1.4, 0.8) -- (2.2, 1.15);
+            \draw[thick, -Stealth] (3.11, 2) -- (3.81, 2.65);
+
+            \draw[-Stealth] (1.8,0.8) arc (0:3.2:3cm);
+            \draw[-Stealth] (3.7, 2) arc (0:10:3cm);
+
+            \node at (1, 0.4) {$\vec{F}_1$};
+            \node at (4, 2.5) {$\vec{F}_2$};
+
+            \node[font=\scriptsize] at (4.5, 2.2) {$\alpha (x+dx, t)$};
+            \node[font=\scriptsize] at (2.3, 0.9) {$\alpha (x, t)$};
+
+            \node at (1.4, -0.2) {$x$};
+            \node[font=\scriptsize] at (3.11, -0.2) {$x+dx$};
+            \node at (-0.2, 0.8) {$y$};
+            \node[font=\scriptsize] at (-0.5, 2) {$y+dy$};
+        \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+        {\scriptsize % Réduit la taille de la police pour les équations
+        \begin{align*}
+            \vec{F}_1 &= -T \cdot \cos(\alpha(x,t)) \vec{e}_x - T \cdot \sin(\alpha(x,t)) \vec{e}_y \\
+            &= -T \cdot \cos(\alpha(x,t)) \Big( \vec{e}_x + \tan(\alpha(x,t)) \vec{e}_y \Big)
+        \end{align*}
+        \begin{align*}
+            \vec{F}_2 &= T \cdot \cos(\alpha(x+\mathrm{d}x,t)) \vec{e}_x + T \cdot \sin(\alpha(x+\mathrm{d}x,t)) \vec{e}_y \\
+            &= T \cdot \cos(\alpha(x+\mathrm{d}x,t)) \Big( \vec{e}_x + \tan(\alpha(x+\mathrm{d}x,t)) \vec{e}_y \Big)
+        \end{align*}
+        }
+    \end{column}
+\end{columns} 
+    
 	\end{frame}
+
+    \begin{frame}
+    \frametitle{Equation des ondes}
+    On suppose que $\alpha$ est dans les petits angles donc
+    $\cos(\alpha) \approx 1$ et $\tan(\alpha) = \pderiv{y}{x}$.
+    
+    Alors
+    \begin{align*}
+        \v{F_1} &= -T\left(\v{e_x} + \pderiv{y}{x}(x,t)\v{e_y}\right) \\
+        \v{F_2} &= T\left(\v{e_x} + \pderiv{y}{x}(x+\rm{d}x,t)\v{e_y}\right) \\
+    \end{align*}
+    D'ou
+    \begin{align*}
+        \v{F_1} + \v{F_2} &= T\left(\pderiv{y}{x}(x+\rm{d}x,t) - \pderiv{y}{x}(x,t)\right)\v{e_y} \\
+                          &= T\left(\pderiv{y}{x}(x,t) + \pdderiv{y}{x}(x,t)\rm{d}x + o(\rm{d}x) - \pderiv{y}{x}(x,t)\right)\v{e_y} \\
+                          &= T\left(\pdderiv{y}{x}(x,t)\rm{d}x + o(\rm{d}x)\right)\v{e_y} \\
+                          &= T\pdderiv{y}{x}(x,t)\rm{d}x \cdot \v{e_y} \\
+    \end{align*}
+    
+    \end{frame}
+
+    \begin{frame}
+       \frametitle{Equation des ondes} 
+       Avec la relation fondamental de la dynamique sur $\rm{d}x$, on a
+    \begin{align*}
+        \v{F_1} + \v{F_2} &= \rm{d}m \cdot \v{a} \\
+                          &= \mu \rm{d}x \cdot \pdderiv{y}{t}(x,t) \v{e_y} \\
+    \end{align*}
+    
+    Donc on a
+    \[ T\pdderiv{y}{x}(x,t) = \mu\pdderiv{y}{t}(x,t) \]
+    \[\boxed{ \pdderiv{y}{x}(x,t) = \frac{1}{c^2}\pdderiv{y}{t}(x,t) }\] 
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Solution}
+    Faisont le changement de variable: $a = x - ct$ et $b = x + ct$.
+    Soit
+    \begin{equation*}
+        \begin{minipage}{0.45\textwidth}
+        \[
+        \begin{array}{rcl}
+            \varphi : \mathbb{R}^2 & \longrightarrow & \mathbb{R}^2 \\
+            (x, t) & \longmapsto & (x - ct, x + ct)
+        \end{array}
+        \]
+        \end{minipage}
+        \hfill
+        \text{et}
+        \hfill
+        \begin{minipage}{0.45\textwidth}
+        \[
+        \begin{array}{rcl}
+            \hat{y} : \mathbb{R}^2 & \longrightarrow & \mathbb{R} \\
+            (a, b) & \longmapsto & y\left( \frac{a + b}{2}, \frac{b - a}{2c} \right)
+        \end{array}
+        \]
+        \end{minipage}
+    \end{equation*}
+
+    On a donc:
+    \begin{equation*}
+        \boxed{y = \hat{y}  \circ \varphi}
+    \end{equation*}
+
+    Avec la formule de dérivation en chaine:
+    \begin{equation*}
+        \begin{minipage}{0.45\textwidth}
+            \[ \pdderiv{y}{x} = \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b} \]
+        \end{minipage}
+        \hfill
+        \text{et}
+        \hfill
+        \begin{minipage}{0.45\textwidth}
+            \[ \pdderiv{y}{t} = c^2 \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b} \right) \]
+        \end{minipage}
+    \end{equation*}
+
+    \end{frame}
+
+   \begin{frame}
+       \frametitle{Solution} 
+       En remplacant dans l'équation de d'Alambert:
+        \begin{align*}
+            \pdderiv{y}{x} &= \frac{1}{c^2}\pdderiv{y}{t} \\
+            \iff \pdderiv{\hat{y}}{a} + 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b}
+                 &= \frac{c^2}{c^2} \left( \pdderiv{\hat{y}}{a} - 2\frac{\partial^2 \hat{y}}{\partial a \partial b} + \pdderiv{\hat{y}}{b} \right) \\
+                 \iff \frac{\partial^2 \hat{y}}{\partial a \partial b} &= 0
+        \end{align*}
+
+        \begin{equation*}
+            \boxed{y(x, t) = f(x+ct) + g(x-ct)} 
+        \end{equation*}
+    \end{frame} 
+
+    \begin{frame}
+    \frametitle{Conditions limites}
+    \begin{equation*}
+    y(0, t) = y(L, t) = 0
+    \end{equation*}
+
+    $\forall t \in \mathbb{R}, y(0, t) = f(ct) + g(-ct) = 0$. Donc $\forall x \in \mathbb{R}, g(x) = -f(-x)$ et
+    \begin{equation*}
+        \boxed{y(x, t) = f(x+ct) - f(ct - x)}
+    \end{equation*}
+
+    De plus, on a dit que $y(L, t) = 0$. Donc:
+    \begin{equation*}
+        \forall t \in \mathbb{R}, y(L, t) = f(L+ct) - f(ct - L) = 0 \Longrightarrow f(L+ct) = f(ct - L)
+    \end{equation*}
+
+    Donc en faisant le changement de variable: $t = \frac{u + L}{c}$, on obtient:
+    \begin{equation*}
+        \boxed{\forall u \in \mathbb{R}, f(u + 2L) = f(u)}
+    \end{equation*}
+
+    On en déduit que $y$ est doublement périodique, de période spatiale: $\lambda = 2L$ et de période temporelle: $T = \frac{2L}{c}$. En effet:
+    \begin{equation*}
+        y(x + \lambda, t) = y(x, t + T) = f(x+ct+2L) - f(ct - x - 2L) = y(x, t)
+    \end{equation*}
+    \end{frame}
+
+    \begin{frame}
+       \frametitle{Conditions limites} 
+       On note: $s_0 = y(x, 0)$ et $v_0 = \pderiv{y}{t}(x, 0)$.
+        Donc $s_0 = y(x, 0) = f(x) - f(-x)$ et $v_0 = c(f'(x) - f'(-x))$
+
+        De plus,
+        \begin{equation*}
+            \frac 1c \int_0^x{v_0(u) \rm{d}u} = \int_0^x{f'(u) - f'(-u) \rm{d}u} = f(x) + f(-x) - 2f(0)
+        \end{equation*}
+
+        Donc en sommant avec $s_0$ on obtient:
+        \begin{align*}
+            s_0 + \frac 1c \int_0^x{v_0(u) \rm{d}u} &= 2f(x) - 2f(0) \\
+            \iff f(x) &= \frac {s_0}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)
+        \end{align*} 
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Discrétisation}
+    $x = m\Delta x$, $t = n\Delta t$ et $\frac {\Delta x}{\Delta t} = c$
+    $f(x+ct) = f(m\Delta x + c n \Delta t) = f(\Delta x (m+n))$
+    $g(x-ct) = f(m\Delta x - c n \Delta t) = f(\Delta x (m-n))$
+    On définie: $y_g(m, n) = f(\Delta x (m+n))$ et $y_d(m, n) = f(\Delta x (m-n))$
+
+    On obtient donc les formules de récurrences:
+    $y_g(m, n+1) = y_g(m+1, n)$ et $y_d(m, n) = y_d(m-1, n)$
+
+    et les conditions initiales:
+    $y_g(L, n) = -y_d(L,n)$ et $y_d(0, n) = -y_g(0, n)$
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Explication de l'algorithme}
+    \begin{figure}[H]
+        \centering
+        \resizebox{0.7\linewidth}{!}{\input{s_0.pgf}}
+    \end{figure}
+    \begin{center}
+       \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 \\
+        \hline
+        \end{tabular}
+        \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 \\
+        \hline
+        \end{tabular}
+    \end{center}
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Explication de l'algorithme}
+    \begin{figure}[H]
+        \centering
+        \resizebox{0.7\linewidth}{!}{\input{y(x,dt).pgf}}
+    \end{figure}
+    \begin{center}
+       \begin{tabular}{|c|c|c|c|c|}
+        \hline
+         & s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2 \\
+        \hline
+        \end{tabular}
+        \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 & \\
+        \hline
+        \end{tabular}
+    \end{center}
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Explication de l'algorithme}
+    \begin{figure}[H]
+        \centering
+        \resizebox{0.7\linewidth}{!}{\input{y(x,dt).pgf}}
+    \end{figure}
+    \begin{center}
+       \begin{tabular}{|c|c|c|c|c|} 
+        \hline
+         -s[1]/2 & s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2 \\
+        \hline
+        \end{tabular}
+        \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 & -s[3]/2 \\
+        \hline
+        \end{tabular}
+    \end{center}
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Frottements linéaires}
+    \begin{equation*}
+        \boxed{c^2\pdderiv{y}{x}(x,t) = \pdderiv{y}{t}(x,t) + \lambda \pderiv{y}{t}}
+    \end{equation*} 
+    \begin{equation*}
+        \boxed{y(x, t) = e^{\frac{x\lambda}{2c}}f(ct+x) + e^{-x\frac{\lambda}{2c}}g(ct-x)}
+    \end{equation*} 
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Algorithme de Karplus-Strong}
+    \end{frame}
 \end{document}
