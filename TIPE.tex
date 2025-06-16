@@ -134,18 +134,124 @@ d'une onde se déplaçant vers la gauche: $F$.
 
 \section{Conditions limites}
 On considère une corde de longueur $L$, attaché à deux extémité parfaitement rigide.
-On à donc: $y(0, t) = y(L, t) = 0$.
-On note: $s_0 = y(x, 0)$ et $v_0 = \pdderiv{y}{t}(x, 0)$
+On à donc: 
+\begin{equation*}
+	y(0, t) = y(L, t) = 0
+\end{equation*}
 
-Comme $\forall (x,t) \in \mathbb{R}^2, y(x,t) = f(x + ct) + g(x - ct)$, on à $\forall t \in \mathbb{R}, y(0, t) = f(ct) + g(-ct) = 0$
-Donc $\forall x \in R, g(x) = -f(-x)$ et $y(x, t) = f(x+ct) - f(ct - x)$
+On note: $s_0 = y(x, 0)$ et $v_0 = \pderiv{y}{t}(x, 0)$.
 
-De plus, $\forall$
+Comme $\forall (x,t) \in \mathbb{R}^2, y(x,t) = f(x + ct) + g(x - ct)$, on à:
 
-Donc $s_0 = y(x, 0) = f(x) + g(x) = f(x) - f(-x)$ et $v_0 = c(f'(x) - f'(-x))$
+$\forall t \in \mathbb{R}, y(0, t) = f(ct) + g(-ct) = 0$.
+Donc $\forall x \in \mathbb{R}, g(x) = -f(-x)$ et 
+\begin{equation*}
+	\boxed{y(x, t) = f(x+ct) - f(ct - x)}
+\end{equation*}
 
+De plus, on a dit que $y(L, t) = 0$. Donc:
+	
+\begin{equation*}
+	\forall t \in \mathbb{R}, y(L, t) = f(L+ct) - f(ct - L) = 0 \Longrightarrow f(L+ct) = f(ct - L)
+\end{equation*}
 
+Donc en faisant le changement de variable: $t = \frac{u + L}c$, on obtient:
+\begin{equation*}
+	\boxed{\forall u \in \mathbb{R}, f(u + 2L) = f(u)}
+\end{equation*}
 
+On en déduit que $y$ est doublement périodique, de période spatiale: $\lambda = 2L$ et de période
+temporel: $T = \frac{2L}c$. En effet:
+\begin{equation*}
+	y(x + \lambda, t) = y(x, t + T) = f(x+ct+2L) - f(ct - x - 2L) = y(x, t) \\
+\end{equation*}
 
+De plus, $y$ est impaire par rapport à $x$:
+\begin{equation*}
+	y(-x, t) = f(-x + ct) - f(ct + x) = -y(x,t)	
+\end{equation*}
+
+Comme $s_0$ hérite de ces deux propriétées, elle est entièrement déterminer par son image sur $[0, L]$.
+
+Donc $s_0 = y(x, 0) = f(x) - f(-x)$ et $v_0 = c(f'(x) - f'(-x))$
+
+De plus,
+\begin{equation*}
+	\frac 1c \int_0^x{v_0(u) \rm{d}u} = \int_0^x{f'(u) - f'(-u) \rm{d}u} = f(x) + f(-x) - 2f(0)
+\end{equation*}
+
+Donc en sommant avec $s_0$ on obtient:
+\begin{align*}
+	s_0 + \frac 1c \int_0^x{v_0(u) \rm{d}u} &= 2f(x) - 2f(0) \\
+	\iff f(x) &= \frac {s_0}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)
+\end{align*}
+
+\begin{align*}
+	y(x, t) &= f(x+ct) - f(ct - x) \\
+			&= \frac {s_0(x+ct)}2 + \frac 1{2c} \int_0^{x+ct}{v_0(u) \rm{d}u} + f(0)  - \frac {s_0(ct-x)}2 - \frac 1{2c} \int_0^{ct-x}{v_0(u) \rm{d}u} - f(0) \\
+			&= \frac 12 (s_0(x+ct) - s_0(ct-x)) + \frac 1{2c}\int_{ct-x}^{x+ct}{v_0(u) \rm{d}u} \\
+			&=  \frac 12 (s_0(x+ct) + s_0(x-ct)) + \frac 1{2c}\int_{x-ct}^{x+ct}{v_0(u) \rm{d}u}
+\end{align*}
+
+Ici, on s'intéresse à un fénomène de corde pincé. Donc on considère que $v_0 \equiv 0$.
+On obtient donc:
+\begin{equation*}
+	\boxed{y(x,t) = \frac 12 (s_0(x+ct) + s_0(x-ct))}	
+\end{equation*}
+
+\section{Discrétisation}
+
+Soit $(x_0, T_f) \in \mathbb{R}^2$. 
+On veut déterminer un algorithme qui calcule $y(x_0, t)$ pour $t \in [0, T_f]$.
+Comme $f$ est $2L$ périodique, il suffit de connaitre $f$ sur une période. 
+On a vue que:
+\begin{equation*}
+	f(x) = \frac {s_0}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)	
+\end{equation*}
+
+Donc il suffit de connaître $s_0$ et $v_0$ sur $[0, L]$ pour déterminer $f$ sur $[0, L]$ et donc $y$.
+
+\section{Ajout de frottements linéraires}
+On ajoute une force de frottement linéaire: $\overrightarrow{F} = -\gamma \pderiv{y}{t}\overrightarrow{e_y}$
+avec $\gamma > 0$ le coefficient de frottement.
+En reprennant la première démonstration, on a en utilisant la relation fondamental de la dynamique:
+\begin{align*}
+	\v {F} + \v{F_1} + \v{F_2} &= \rm{d}m \cdot \v{a} \\
+	\iff T\pdderiv{y}{x}(x,t) - \gamma \pderiv{y}{t} &= \mu\pdderiv{y}{t}(x,t) \\
+	\iff c^2\pdderiv{y}{x}(x,t) &= \pdderiv{y}{t}(x,t) + \frac{\gamma}{\mu} \pderiv{y}{t}
+\end{align*}
+
+On pose $\lambda = \frac{\gamma}{\mu}$, on obtient donc:
+
+\begin{equation*}
+	\boxed{c^2\pdderiv{y}{x}(x,t) = \pdderiv{y}{t}(x,t) + \lambda \pderiv{y}{t}}
+\end{equation*}
+
+Supposons que la solution est de la forme $y(x,t) = e^{st+vx}$.
+En substituant dans l'équation, on obtient:
+\begin{align*}
+	c^2v^2e^{st+vx} &= s^2e^{st+vx} + \lambda s e^{st+vx} \\
+	\iff c^2v^2 &= s^2 + \lambda s \\
+	\iff v &= \pm \frac sc \left(1 + \frac {\lambda}s  \right)^{\frac 12}
+\end{align*}
+
+En supposant $\lambda << s$, on peut approximer:
+\begin{equation*}
+	v = \pm \frac sc (1 + \frac{\lambda}{2s}) = \pm \frac 1c (s + \frac{\lambda}{2})
+\end{equation*}
+
+En remplacant dans l'équation initiale:
+\begin{equation*}
+	y(x,t) = e^{st \pm \frac 1c (s + \frac{\lambda}{2})x} = e^{\pm \frac{\lambda}{2c}x} e^{\frac{s}{c}(ct \pm x)} 
+\end{equation*}
+
+Soit $g = e^{\frac{\lambda}{2c}}$
+
+On peut montrer que:
+\begin{equation*}
+	\boxed{y(x, t) = g^xy_g(t+\frac xc) + g^{-x}y_d(t-\frac xc)}
+\end{equation*}
+
+\section{Algorithme de Karplus-Strong}
 
 \end{document}
