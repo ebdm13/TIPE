@@ -17,6 +17,8 @@
 \usepackage{tikz}
 \usepackage{pgf}
 \usepackage{amsmath}
+\usepackage{graphicx}
+
 \usetikzlibrary{quotes}
 
 %% Paramètres des paquets
@@ -73,12 +75,42 @@
     \end{frame}
 
     \begin{frame}
-    \frametitle{Introduction}
-    
+    \begin{columns}
+       \begin{column}{0.4\textwidth}
+            \begin{figure}[H]
+            \includegraphics[width=30mm]{Alembert.jpg}
+            \caption{Jean le Rong d'Alembert, 1746}
+            \end{figure}  
+        \end{column} 
+        \begin{column}{0.6\textwidth}
+             \[\boxed{ \pdderiv{y}{x}(x,t) = \frac{1}{c^2}\pdderiv{y}{t}(x,t) }\] 
+        \end{column}
+    \end{columns}
+    \begin{figure}[H]
+            \includegraphics[width=50mm]{KS.png}
+            \caption{1983}
+    \end{figure}  
     \end{frame}
     
     \begin{frame}
     \frametitle{Equation des ondes}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \underline{Présuposées:}
+            \begin{itemize}
+                 \item<+-> Corde sans raideur
+                 \item<+-> Pas de frottements
+                 \item<+-> Poids négligeable
+             \end{itemize}
+             \pause 
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \underline{Système}:
+            Bout entre $x$ et $x+\rm{d}x$ d'une corde infinie de masse linéique $\mu$ soumis à une tension à un instant $t$ 
+        \end{column}
+        
+    \end{columns}
+    
     \begin{columns}
     \begin{column}{0.5\textwidth}
         \begin{tikzpicture}[scale=1]
@@ -131,7 +163,7 @@
     \begin{frame}
     \frametitle{Equation des ondes}
     On suppose que $\alpha$ est dans les petits angles donc
-    $\cos(\alpha) \approx 1$ et $\tan(\alpha) = \pderiv{y}{x}$.
+    $\cos(\alpha) \approx 1$ et $\tan(\alpha) \approx \pderiv{y}{x}$.
     
     Alors
     \begin{align*}
@@ -150,17 +182,18 @@
 
     \begin{frame}
        \frametitle{Equation des ondes} 
-       Avec la relation fondamental de la dynamique sur $\rm{d}x$, on a
+       \underline{RFD}:
     \begin{align*}
         \v{F_1} + \v{F_2} &= \rm{d}m \cdot \v{a} \\
                           &= \mu \rm{d}x \cdot \pdderiv{y}{t}(x,t) \v{e_y} \\
     \end{align*}
-    
-    Donc on a
+
     \[ T\pdderiv{y}{x}(x,t) = \mu\pdderiv{y}{t}(x,t) \]
+
+    En posant: $c = \sqrt{\frac{T}{\mu}}$:
     \[\boxed{ \pdderiv{y}{x}(x,t) = \frac{1}{c^2}\pdderiv{y}{t}(x,t) }\] 
     \end{frame}
-
+    
     \begin{frame}
     \frametitle{Solution}
     Faisont le changement de variable: $a = x - ct$ et $b = x + ct$.
@@ -253,10 +286,10 @@
        \frametitle{Conditions initiales} 
        On note: 
        \begin{equation*}
-          \boxed{s_0 = y(x, 0) \text{ et } v_0 = \pderiv{y}{t}(x, 0)}
+          \boxed{s_0(x) = y(x, 0) \text{ et } v_0(x) = \pderiv{y}{t}(x, 0)}
        \end{equation*}
        
-        Donc $s_0 = y(x, 0) = f(x) - f(-x)$ et $v_0 = c(f'(x) - f'(-x))$
+        Donc $s_0(x) = y(x, 0) = f(x) - f(-x)$ et $v_0(x) = c(f'(x) - f'(-x))$
 
         De plus,
         \begin{equation*}
@@ -265,8 +298,8 @@
 
         Donc en sommant avec $s_0$ on obtient:
         \begin{align*}
-            s_0 + \frac 1c \int_0^x{v_0(u) \rm{d}u} &= 2f(x) - 2f(0) \\
-            \iff f(x) &= \frac {s_0}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)
+            s_0 (x)+ \frac 1c \int_0^x{v_0(u) \rm{d}u} &= 2f(x) - 2f(0) \\
+            \iff f(x) &= \frac {s_0(x)}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)
         \end{align*} 
     \end{frame}
 
@@ -304,8 +337,15 @@
     \end{frame}
 
     \begin{frame}
-    \frametitle{Définition des constantes}
-    On fixe $L$ et $\mu$.
+    \frametitle{Paramètres de la simulation}
+    {\scriptsize
+        \begin{center}
+        \begin{tabular}{c c c c}
+            $L$: longueur & $\mu$: masse linéique & $f_0$: fréquence & $f_e$: fréquence déchantillonage
+        \end{tabular} 
+    \end{center}
+    }
+    
     On a vue que: $T_0 = \frac{2L}{c}$ et $c = \sqrt{\frac{T}{\mu}}$.
     Donc:
     \begin{equation*}
@@ -324,7 +364,7 @@
                 \node[below] at (1.5, 0) {$1$};
                 \node[below] at (3, 0) {$2$};
                 \node[below] at (4.5, 0) {$3$};
-                \node[above] at (2.25, 0.1) {$\Delta x$};
+                \node[above] at (2.25, 0.1) {$\Delta t$};
 
                 \draw[<->] (2, -0.2) -- (2.5, -0.2);
             \end{tikzpicture} 

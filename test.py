@@ -14,7 +14,7 @@ g = 0.9999
 fe = 44100
 dt = 1/fe
 dx = c * dt
-N = int(L/dx)
+N = int(L/dx)+1
 
 # variable de simulation
 duree = 2
@@ -64,7 +64,7 @@ def render(s_0, x_1):
    return y_list, son, y_g_list, y_d_list
 
 x_1 = L/2
-x_0 = L/2
+x_0 = 0.1
 y_0 = 0.3
 s_0 = init_wav(x_0, y_0)
 y_list, son, y_g_list, y_d_list = render(s_0, x_1)
@@ -92,7 +92,7 @@ ax2.set_ylim(-y_0, y_0)
 def animate(frame):
    i_1 = int(x_1 / dx)
    k = frame * anim_step
-   t_step = 60
+   t_step = 70
    y_graph.set_data(x, y_list[k])
    point.set_data([x[i_1]], [y_list[k][i_1]])
    x_1_graph.set_data(t[:k + 1:t_step], son[:k + 1:t_step])
