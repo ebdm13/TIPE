@@ -16,6 +16,7 @@
 
 \usepackage{tikz}
 \usepackage{pgf}
+\usepackage{amsmath}
 \usetikzlibrary{quotes}
 
 %% Paramètres des paquets
@@ -65,6 +66,7 @@
 \author{Nils OGER et Elie BELLOT}
 \date{}
 
+\usefonttheme[onlymath]{serif}
 \begin{document}
     \begin{frame}
     \maketitle{}
@@ -72,6 +74,7 @@
 
     \begin{frame}
     \frametitle{Introduction}
+    
     \end{frame}
     
     \begin{frame}
@@ -222,10 +225,10 @@
     \begin{frame}
     \frametitle{Conditions limites}
     \begin{equation*}
-    y(0, t) = y(L, t) = 0
+        \boxed{y(0, t) = y(L, t) = 0}
     \end{equation*}
 
-    $\forall t \in \mathbb{R}, y(0, t) = f(ct) + g(-ct) = 0$. Donc $\forall x \in \mathbb{R}, g(x) = -f(-x)$ et
+    $\forall t \in \mathbb{R}^+, y(0, t) = f(ct) + g(-ct) = 0$. Donc $\forall u \in \mathbb{R}, g(u) = -f(-u)$ et
     \begin{equation*}
         \boxed{y(x, t) = f(x+ct) - f(ct - x)}
     \end{equation*}
@@ -240,15 +243,19 @@
         \boxed{\forall u \in \mathbb{R}, f(u + 2L) = f(u)}
     \end{equation*}
 
-    On en déduit que $y$ est doublement périodique, de période spatiale: $\lambda = 2L$ et de période temporelle: $T = \frac{2L}{c}$. En effet:
+    On en déduit que $y$ est doublement périodique: 
     \begin{equation*}
-        y(x + \lambda, t) = y(x, t + T) = f(x+ct+2L) - f(ct - x - 2L) = y(x, t)
+        \boxed{\lambda = 2L \text{ et } T_0 = \frac{2L}{c}} 
     \end{equation*}
     \end{frame}
 
     \begin{frame}
-       \frametitle{Conditions limites} 
-       On note: $s_0 = y(x, 0)$ et $v_0 = \pderiv{y}{t}(x, 0)$.
+       \frametitle{Conditions initiales} 
+       On note: 
+       \begin{equation*}
+          \boxed{s_0 = y(x, 0) \text{ et } v_0 = \pderiv{y}{t}(x, 0)}
+       \end{equation*}
+       
         Donc $s_0 = y(x, 0) = f(x) - f(-x)$ et $v_0 = c(f'(x) - f'(-x))$
 
         De plus,
@@ -264,17 +271,148 @@
     \end{frame}
 
     \begin{frame}
+       \frametitle{Corde pincée}
+       \begin{columns}
+          \begin{column}{0.5\textwidth}
+                \begin{tikzpicture}[scale=1]
+                    \draw[->] (0,0) -- (5.5,0) node[below] {$x$};
+                    \draw[->] (0,0) node[left] {0} -- (0,3) node[left] {$y$};
+
+                    \draw (0, 0) -- (1.6, 2) -- (5, 0) node[below] {$L$};
+                    \draw[dashed] (1.6, 0) node[below] {$x_0$} -- (1.6, 2);
+                    \draw[dashed] (0, 2) node[left] {$y_0$} -- (1.6, 2);
+                \end{tikzpicture} 
+           \end{column} 
+           \begin{column}{0.5\textwidth}
+              \begin{equation*}
+                    s_0(x) = \begin{cases}
+                    \frac{y_0}{x_0}x & \text{si } x \le x_0 \\
+                    \frac{y_0}{L-x_0}(L-x) & \text{sinon }
+                    \end{cases} 
+                \end{equation*}   
+           \end{column}
+       \end{columns}
+
+       On considère $v_0 \equiv 0$. Donc:
+       \begin{equation*}
+            \begin{cases}
+                f(x) = \frac{s_0(x)}2 + f(0) \\
+                g(x) = -f(-x) = \frac{s_0(x)}2 - f(0)
+             \end{cases} 
+       \end{equation*}
+
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Définition des constantes}
+    On fixe $L$ et $\mu$.
+    On a vue que: $T_0 = \frac{2L}{c}$ et $c = \sqrt{\frac{T}{\mu}}$.
+    Donc:
+    \begin{equation*}
+       f_0 = \frac c{2L} \iff f_0^2 = \frac T{4L^2\mu} \iff \boxed{T = 4\mu(Lf_0)^2}
+    \end{equation*}
+
+    \begin{center}
+        \begin{tikzpicture}
+               \draw[|->] (0, 0) -- (6, 0) node[below] {$t$};
+               \foreach \x in {0,0.5,...,5.5}
+                \fill (\x, 0) circle (1pt);
+                \foreach \x in {0,1.5,...,4.5}
+                \draw[thick] (\x, -0.1) -- (\x, 0.1);
+
+                \node[below] at (0, 0) {$0$};
+                \node[below] at (1.5, 0) {$1$};
+                \node[below] at (3, 0) {$2$};
+                \node[below] at (4.5, 0) {$3$};
+                \node[above] at (2.25, 0.1) {$\Delta x$};
+
+                \draw[<->] (2, -0.2) -- (2.5, -0.2);
+            \end{tikzpicture} 
+    \end{center}
+
+    \begin{equation*}
+        \begin{cases}
+            \Delta t = \frac 1{f_e} \\
+            \Delta x = c\Delta t \\
+            N = \lceil \frac{L}{\Delta x} \rceil
+        \end{cases}
+    \end{equation*}
+
+    \end{frame}
+
+    \begin{frame}
     \frametitle{Discrétisation}
-    $x = m\Delta x$, $t = n\Delta t$ et $\frac {\Delta x}{\Delta t} = c$
-    $f(x+ct) = f(m\Delta x + c n \Delta t) = f(\Delta x (m+n))$
-    $g(x-ct) = f(m\Delta x - c n \Delta t) = f(\Delta x (m-n))$
-    On définie: $y_g(m, n) = f(\Delta x (m+n))$ et $y_d(m, n) = f(\Delta x (m-n))$
+    On pose:
+    \begin{equation*}
+        \boxed{x \approx m\Delta x, t \approx n\Delta t \text{ et } c = \frac {\Delta x}{\Delta t}}
+    \end{equation*}
+    On a donc:
+    $f(x+ct) \approx f(m\Delta x + c n \Delta t) = f(\Delta x (m+n))$
+    $g(x-ct) \approx f(m\Delta x - c n \Delta t) = f(\Delta x (m-n))$
+    
+    On définie: 
+    \begin{equation*}
+       \begin{cases}
+            y_g(m, n) = f(\Delta x (m+n)) \\
+            y_d(m, n) = f(\Delta x (m-n))
+        \end{cases} 
+    \end{equation*}
 
     On obtient donc les formules de récurrences:
-    $y_g(m, n+1) = y_g(m+1, n)$ et $y_d(m, n) = y_d(m-1, n)$
+    \begin{equation*}
+        \begin{cases}
+            y_g(m, n+1) = y_g(m+1, n) \\
+            y_d(m, n) = y_d(m-1, n) 
+         \end{cases} 
+    \end{equation*}
 
-    et les conditions initiales:
-    $y_g(L, n) = -y_d(L,n)$ et $y_d(0, n) = -y_g(0, n)$
+    et les conditions aux limites:
+    $y_g(N, n) = -y_d(N,n)$ et $y_d(0, n) = -y_g(0, n)$
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{Algorithme de simulation}
+        \begin{columns}
+           \begin{column}{0.3\textwidth}
+                \begin{equation*}
+                    \begin{cases}
+                        \Delta t = \frac 1{f_e} \\
+                        T = 4\mu (L f_0)^2  \\
+                        c = \sqrt{\frac{T}{\mu}} \\
+                        \Delta x = c\Delta t \\
+                        N = \lceil \frac{L}{\Delta x} \rceil
+                     \end{cases} 
+                \end{equation*} 
+            \end{column}
+            \begin{column}{0.7\textwidth}
+               \begin{equation*}
+                    s_0(m) = \begin{cases}
+                    \frac{y_0}{x_0}m\Delta x & \text{si } m \le \frac{x_0}{\Delta x} \\
+                    \frac{y_0}{L-x_0}(L-m\Delta x) & \text{sinon }
+                    \end{cases} 
+                 \end{equation*}  
+            \end{column}
+
+        \end{columns}
+        
+        \begin{equation*}
+            y_d(m, n) = \begin{cases}
+                \frac{s_0(m)}2 & \text{si } n = 0 \\
+                y_d(m-1, n-1) & \text{si } n, m > 0 \\
+                -y_g(0, n) & \text{si } m = 0
+            \end{cases}
+         \end{equation*}
+         \begin{equation*}
+            y_g(m, n) = \begin{cases}
+                \frac{s_0(m)}2 & \text{si } n = 0 \\
+                y_g(m+1, n-1) & \text{si } n > 0, m \ge 0 \\
+                -y_d(N, n) & \text{si } m = N
+            \end{cases}
+         \end{equation*}
+
+    \begin{equation*}
+        \boxed{y(m, n) = y_g(m, n) + y_d(m, n)}
+    \end{equation*}
     \end{frame}
 
     \begin{frame}
@@ -284,15 +422,21 @@
         \resizebox{0.7\linewidth}{!}{\input{s_0.pgf}}
     \end{figure}
     \begin{center}
-       \begin{tabular}{|c|c|c|c|c|}
-        \hline
-        s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 \\
-        \hline
+        \begin{tabular}{c c}
+           $y_d$ & 
+           \begin{tabular}{|c|c|c|c|c|}
+                \hline
+                s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 \\
+                \hline
+            \end{tabular} 
         \end{tabular}
+        \begin{tabular}{c c}
+        $y_g$ & 
         \begin{tabular}{|c|c|c|c|c|}
         \hline
         s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 \\
         \hline
+        \end{tabular}    
         \end{tabular}
     \end{center}
     \end{frame}
@@ -304,16 +448,22 @@
         \resizebox{0.7\linewidth}{!}{\input{y(x,dt).pgf}}
     \end{figure}
     \begin{center}
-       \begin{tabular}{|c|c|c|c|c|}
-        \hline
-         & s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2 \\
-        \hline
+        \begin{tabular}{c c}
+           $y_d$ &  
+           \begin{tabular}{|c|c|c|c|c|}
+            \hline
+             & s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2 \\
+            \hline
+            \end{tabular}
         \end{tabular}
-        \begin{tabular}{|c|c|c|c|c|}
-        \hline
-        s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 & \\
-        \hline
-        \end{tabular}
+        \begin{tabular}{c c}
+            $y_g$ & 
+            \begin{tabular}{|c|c|c|c|c|}
+            \hline
+            s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 & \\
+            \hline
+            \end{tabular}
+         \end{tabular}
     \end{center}
     \end{frame}
 
@@ -324,15 +474,21 @@
         \resizebox{0.7\linewidth}{!}{\input{y(x,dt).pgf}}
     \end{figure}
     \begin{center}
-       \begin{tabular}{|c|c|c|c|c|} 
-        \hline
-         -s[1]/2 & s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2 \\
-        \hline
+        \begin{tabular}{c c}
+           $y_d$ & 
+            \begin{tabular}{|c|c|c|c|c|} 
+            \hline
+             -s[1]/2 & s[0]/2 & s[1]/2 & s[2]/2 & s[3]/2 \\
+            \hline
+            \end{tabular}
         \end{tabular}
-        \begin{tabular}{|c|c|c|c|c|}
-        \hline
-        s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 & -s[3]/2 \\
-        \hline
+        \begin{tabular}{c c}
+            $y_g$ & 
+            \begin{tabular}{|c|c|c|c|c|}
+            \hline
+            s[1]/2 & s[2]/2 & s[3]/2& s[4]/2 & -s[3]/2 \\
+            \hline
+            \end{tabular}        
         \end{tabular}
     \end{center}
     \end{frame}
@@ -344,7 +500,49 @@
     \end{equation*} 
     \begin{equation*}
         \boxed{y(x, t) = e^{\frac{x\lambda}{2c}}f(ct+x) + e^{-x\frac{\lambda}{2c}}g(ct-x)}
-    \end{equation*} 
+    \end{equation*}
+    \end{frame}
+
+    \begin{frame}
+    \frametitle{Discrétisation}
+    On pose:
+    \begin{equation*}
+        \begin{cases}
+            y_g(m, n) = e^{\frac{m \Delta t \lambda}2}f(\Delta x (n+m)) \\
+            y_d(m, n) = e^{\frac{-m \Delta t \lambda}2}f(\Delta x (n-m))  
+        \end{cases}
+    \end{equation*}
+    
+    On note: $\gamma = e^{\frac{-\Delta t \lambda}2}$
+    On obtient donc les formules de récurrences:
+    \begin{equation*}
+        \begin{cases}
+            y_g(m, n+1) = \gamma y_g(m+1, n) \\
+            y_d(m, n+1) = \gamma y_g(m-1, n)
+         \end{cases} 
+    \end{equation*}
+    \end{frame}
+
+    \begin{frame}
+       \frametitle{Simulation}
+       \begin{columns}
+          \begin{column}{0.8\textwidth}
+          \begin{figure}[H]
+            \centering
+            \resizebox{1\linewidth}{!}{\input{fin_simu.pgf}}
+            \end{figure} 
+       \end{column}
+       \begin{column}{0.2\textwidth}
+          $L=65\text{cm}$ 
+          $\mu = 0.03 \text{kg/m}$
+          $f_0 = 440\text{Hz}$
+          $\gamma = 0.9999$
+          $f_e = 44100\text{Hz}$
+          $x_0 = \frac L2$
+          $y_0 = 30\text{cm}$
+          $\text{fps} = 60$
+       \end{column} 
+       \end{columns}
     \end{frame}
 
     \begin{frame}

@@ -14,10 +14,10 @@ g = 0.9999
 fe = 44100
 dt = 1/fe
 dx = c * dt
-N = int(L/dx)+1
+N = int(L/dx)
 
 # variable de simulation
-duree = 3
+duree = 2
 fps = 60
 anim_step = int(1/(fps * dt))
 anim_frames = duree * fps
@@ -64,52 +64,52 @@ def render(s_0, x_1):
    return y_list, son, y_g_list, y_d_list
 
 x_1 = L/2
-x_0 = 0.1
+x_0 = L/2
 y_0 = 0.3
 s_0 = init_wav(x_0, y_0)
 y_list, son, y_g_list, y_d_list = render(s_0, x_1)
 
-# fig, (ax1, ax2) = plt.subplots(2, 1)
-# y_graph, = ax1.plot([], [], "bo-", label="corde", lw=2)
-# point, = ax1.plot([], [], "ro")
-# x_1_graph, = ax2.plot([], [], "b-", lw=2)
-# point_1, = ax2.plot([], [], "ro")
-# ax1.set_xlim(0, L)
-# ax1.set_ylim(-y_0, y_0)
+fig, (ax1, ax2) = plt.subplots(2, 1)
+y_graph, = ax1.plot([], [], "bo-", label="corde", lw=2)
+point, = ax1.plot([], [], "ro")
+x_1_graph, = ax2.plot([], [], "b-", lw=2)
+point_1, = ax2.plot([], [], "ro")
+ax1.set_xlim(0, L)
+ax1.set_ylim(-y_0, y_0)
 
-# ax2.set_xlim(0, duree)
-# ax2.set_ylim(-y_0, y_0)
+ax2.set_xlim(0, duree)
+ax2.set_ylim(-y_0, y_0)
 
-plt.plot(x, y_list[1], "bo-", label="y(x, dt)", lw=2)
-plt.plot(x, y_g_list[1], label="y_g(x, dt)", lw=2)
-plt.plot(x, y_d_list[1], label="y_d(x, dt)", lw=2)
-plt.xlabel("x en m")
-plt.ylabel("y en m")
-plt.legend()
-plt.show()
-
-
-# def animate(frame):
-#    i_1 = int(x_1 / dx)
-#    k = frame * anim_step
-#    t_step = int(fe/500)
-#    y_graph.set_data(x, y_list[k])
-#    point.set_data([x[i_1]], [y_list[k][i_1]])
-#    x_1_graph.set_data(t[:k + 1:t_step], son[:k + 1:t_step])
-#    point_1.set_data([t[k+1]], [son[k+1]])
-#    return y_graph, point, x_1_graph, point_1
-
-# ani = FuncAnimation(fig, animate, frames=anim_frames, interval=int(1000/fps), blit=True)
-# ax1.set_title("Simulation de corde vibrante par guides d'ondes")
-# ax1.set_xlabel("x")
-# ax1.set_ylabel("y(x, t)")
-# ax1.legend()
-# ax1.grid(True)
-
-# ax2.set_title("Elongation d'un point")
-# ax2.set_xlabel("t")
-# ax2.set_ylabel("y(x_1, t)")
-# ax1.legend()
-# ax1.grid(True)
+# plt.plot(x, y_list[1], "bo-", label="y(x, dt)", lw=2)
+# plt.plot(x, y_g_list[1], label="y_g(x, dt)", lw=2)
+# plt.plot(x, y_d_list[1], label="y_d(x, dt)", lw=2)
+# plt.xlabel("x en m")
+# plt.ylabel("y en m")
+# plt.legend()
 # plt.show()
+
+
+def animate(frame):
+   i_1 = int(x_1 / dx)
+   k = frame * anim_step
+   t_step = 60
+   y_graph.set_data(x, y_list[k])
+   point.set_data([x[i_1]], [y_list[k][i_1]])
+   x_1_graph.set_data(t[:k + 1:t_step], son[:k + 1:t_step])
+   point_1.set_data([t[k+1]], [son[k+1]])
+   return y_graph, point, x_1_graph, point_1
+
+ani = FuncAnimation(fig, animate, frames=anim_frames, interval=int(1000/fps), blit=True)
+ax1.set_title("Simulation de corde vibrante par guides d'ondes")
+ax1.set_xlabel("x")
+ax1.set_ylabel("y(x, t)")
+ax1.legend()
+ax1.grid(True)
+
+ax2.set_title("Elongation d'un point")
+ax2.set_xlabel("t")
+ax2.set_ylabel("y(x_1, t)")
+ax1.legend()
+ax1.grid(True)
+plt.show()
 # wavfile.write("test_corde.wav", 44100, np.array(son) / y_0)
