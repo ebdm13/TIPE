@@ -7,13 +7,14 @@ from matplotlib.animation import FuncAnimation
 # variables phyique
 L = 0.65
 mu = 0.03
-f = 440
+f = 246.94
 T = 4 * mu * (L * f) ** 2
 c = np.sqrt(T/mu)
-g = 0.9999
+l = 5
 fe = 44100
 dt = 1/fe
 dx = c * dt
+g = np.exp(-dt * l / 2)
 N = int(L/dx)+1
 
 # variable de simulation
@@ -63,9 +64,9 @@ def render(s_0, x_1):
       son.append(y[i_1])
    return y_list, son, y_g_list, y_d_list
 
-x_1 = L/2
+x_1 = 2*dx
 x_0 = 0.1
-y_0 = 0.3
+y_0 = 0.1
 s_0 = init_wav(x_0, y_0)
 y_list, son, y_g_list, y_d_list = render(s_0, x_1)
 
@@ -112,4 +113,4 @@ ax2.set_ylabel("y(x_1, t)")
 ax1.legend()
 ax1.grid(True)
 plt.show()
-# wavfile.write("test_corde.wav", 44100, np.array(son) / y_0)
+wavfile.write("son_bizarre_bord.wav", 44100, np.array(son) / y_0)

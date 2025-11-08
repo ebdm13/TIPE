@@ -20,6 +20,9 @@
 \usepackage{graphicx}
 
 \usetikzlibrary{quotes}
+% \usepackage{fontspec}
+% \setsansfont{Roboto} % Assurez-vous que Roboto est bien installé
+% \renewcommand{\familydefault}{\sfdefault}
 
 %% Paramètres des paquets
 \lstset{
@@ -420,7 +423,7 @@
                         T = 4\mu (L f_0)^2  \\
                         c = \sqrt{\frac{T}{\mu}} \\
                         \Delta x = c\Delta t \\
-                        N = \lceil \frac{L}{\Delta x} \rceil
+                        N = \lceil \frac{L}{\Delta x} \rceil = \lceil \frac{f_e}{2f_0} \rceil
                      \end{cases} 
                 \end{equation*} 
             \end{column}
