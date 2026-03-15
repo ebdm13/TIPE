@@ -1,0 +1,268 @@
+% \documentclass[compress]{beamer} %en animé
+\documentclass{beamer} %en animé
+%\documentclass[trans]{beamer} %en superposé
+
+%%%%%%%%%%%%%% LES PACKAGES
+\input{les_packages_pour_beamer.tex}
+%%%%%%%%%%%%%% THEME BEAMER
+%votre nom court qui apparaîtra dans l'en tête
+\newcommand{\initiales}{Elie Bellot des Minières}
+\input{les_param_beamer_tipe}
+
+
+%%%%%%%%%%%%%% MA PALETTE DE COULEURS
+\input{la_palette.tex}
+\definecolor{hellseahorse}{RGB}{204, 204, 255}
+\definecolor{seahorse}{RGB}{204,180, 255}
+\definecolor{darkseahorse}{RGB}{83, 74, 196}
+
+%symboles pratiques
+\newcommand{\flch}{\item[$\rightarrow$]}
+\newcommand{\dc}{{\usebeamercolor[fg]{structure}$\hookrightarrow$}}
+\newcommand{\ok}{\textcolor{vert}{\checkmark}}
+\newcommand{\point}{{\usebeamercolor[fg]{structure}$\bullet\enskip$}}
+\newcommand{\Point}{{\usebeamercolor[fg]{structure}$\bullet\enskip$}}
+
+
+%styles
+\newcommand{\couleur}[1]{{\usebeamercolor[fg]{structure}#1}}
+\newcommand{\important}[1]{\couleur{\textbf{#1}}}
+\newcommand{\remarque}[1]{\textit{\textrm{#1}}}
+
+%pour le template
+\newcommand{\lin}[1]{\mintinline{latex}{#1}}
+
+\usefonttheme[onlymath]{serif}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% A COMPLETER
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%entre crochet le titre court pour l'en tête puis le vrai titre
+\title[Synthèse par guide d'onde]{
+Synthèse du son d'une guitare par guide d'onde numérique\\
+{\large}
+}
+
+\author{
+\large
+Présentation de \important{Elie Bellot des Minières}\\[0.2cm]
+\footnotesize
+travail réalisé en \couleur{monôme}\\[0.4cm]
+\vspace*{-1.2cm}
+}
+
+%entre crochet la short date pour l'en-tête
+\date[Mars 2026]{}
+
+\institute{}
+
+
+%------------------------------------------------
+\begin{frame}[plain]
+\titlepage
+\addtocounter{framenumber}{-1}
+\end{frame}
+
+
+\begin{frame}
+	\frametitle{La synthèse par guide d'onde ?}
+	\begin{columns}
+
+	\begin{column}{0.4\textwidth}
+        \begin{figure}[H]
+            \includegraphics[width=50mm]{Images/KS.png}
+        \end{figure}
+    \end{column}
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \begin{column}{0.6\textwidth}
+    \begin{tikzpicture}[
+    >=triangle 60, draw=blue,
+    roundnode/.style={circle, draw, fill=white, semithick, minimum size=5mm, inner sep=0pt},
+    squarednode/.style={rectangle, draw, fill=white, semithick, minimum size=5mm, rounded corners=0.1pt},
+    trianglenode/.style={isosceles triangle, draw, semithick, minimum height=2mm,inner sep=0pt, shape border rotate=180},
+    ]
+
+    \node[squarednode, minimum width=4cm] (delay) {ligne de delay de taille N};
+    \node[roundnode, text=blue] (plus) at (0, -1) {+};
+    \node[squarednode] (onedelay) at (1.5, -1.8) {$z^{-1}$};
+    \node[trianglenode] (gain1) at (0.7, -1) {};
+    \node[trianglenode] (gain2) at (0.7, -1.8) {};
+    \node[above= 0.02 of gain1, font=\tiny] {1/2};
+    \node[above= 0.02 of gain2, font=\tiny] {1/2};
+    \node[font=\small] at (-2.7, 0.5) {$y(n)$};
+    \node[font=\small] at (3, 0.5) {$y(n-N)$};
+
+    \draw[->, semithick] (-2.7, 0) -- (delay.west);
+    \draw[-, semithick] (delay.east) -- (2.6, 0) -- (2.6, -1.8);
+    \draw[->, semithick] (2.6, -1.8) -- (onedelay.east);
+    \draw[-, semithick] (2.6, -1) -- (gain1.east);
+    \draw[->, semithick] (gain1.west) -- (plus.east);
+    \draw[-, semithick] (onedelay.west) -- (gain2.east);
+    \draw[-, semithick] (gain2.west) -- (0, -1.8);
+    \draw[->, semithick] (0, -1.8) -- (plus.south);
+    \draw[-, semithick] (plus.west) -- (-2.7, -1) -- (-2.7, 0);
+    \end{tikzpicture}
+
+    \end{column}
+
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Une première modélisation}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[scale=1]
+    \draw[->] (0,0) -- (4,0) node[below] {$x$};
+    \draw[->] (0,0) node[left] {0} -- (0,4) node[left] {$y$};
+
+    \draw (0,0.5) parabola (4, 3);
+
+    \draw[dashed] (0, 0.8) -- (2, 0.8);
+    \draw[dashed] (1.4, 0) -- (1.4, 1.4);
+
+    \draw[dashed] (0, 2) -- (4, 2);
+    \draw[dashed] (3.11, 0) -- (3.11, 3);
+
+    \draw[thick, ->] (1.4, 0.8) -- (0.5, 0.4);
+    \draw[dashed] (1.4, 0.8) -- (2.2, 1.15);
+    \draw[thick, ->] (3.11, 2) -- (3.81, 2.65);
+
+    \draw[->] (1.8,0.8) arc (0:3.2:3cm);
+    \draw[->] (3.7, 2) arc (0:10:3cm);
+
+    \node at (1, 0.4) {$\vec{T}_1$};
+    \node at (4, 2.5) {$\vec{T}_2$};
+
+    \node[font=\scriptsize] at (4.5, 2.2) {$\alpha (x+dx, t)$};
+    \node[font=\scriptsize] at (2.3, 0.9) {$\alpha (x, t)$};
+
+    \node at (1.4, -0.2) {$x$};
+    \node[font=\scriptsize] at (3.11, -0.2) {$x+dx$};
+    \node at (-0.2, 0.8) {$y$};
+    \node[font=\scriptsize] at (-0.5, 2) {$y+dy$};
+\end{tikzpicture}
+\end{column}
+\hfill
+\begin{column}{0.5\textwidth}
+    Corde de masse linéique $\mu$ soumis à une force de tension uniforme $T$ en supposant de petites
+    déformations.
+    \begin{equation*}
+        \frac{\partial^2 y}{\partial x^2} = \frac1{c^2} \frac{\partial^2 y}{\partial t^2} \text{ avec } c = \sqrt{\frac T\mu}
+    \end{equation*}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Corde pincée}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[scale=1]
+    \draw[->] (0,0) -- (5.5,0) node[below] {$x$};
+    \draw[->] (0,0) node[left] {0} -- (0,3) node[left] {$y$};
+
+    \draw (0, 0) -- (1.6, 2) -- (5, 0) node[below] {$L$};
+    \draw[dashed] (1.6, 0) node[below] {$x_0$} -- (1.6, 2);
+    \draw[dashed] (0, 2) node[left] {$y_0$} -- (1.6, 2);
+\end{tikzpicture}
+\end{column}
+\hfill
+\begin{column}{0.5\textwidth}
+Conditions initiales:
+\begin{align*}
+	\forall x\in[0, L], & y(x, 0) = s_0(x) \\
+	                    & \frac{\partial y}{\partial t}(x, 0) = v_0(x)
+\end{align*}
+Conditions limites:
+\begin{equation*}
+    \forall t\in \mathbb{R}^+, y(0, t) = y(L, t) = 0
+\end{equation*}
+\end{column}
+\end{columns}
+\vfill
+\vfill
+\begin{equation*}
+      \forall x\in[0, L], s_0(x) = \begin{cases}
+      \frac{y_0}{x_0}x & \text{si } x \le x_0 \\
+      \frac{y_0}{L-x_0}(L-x) & \text{sinon }
+      \end{cases} \text{ et } v_0(x) = 0
+\end{equation*}
+\end{frame}
+\begin{frame}
+\frametitle{Résolution}
+\begin{equation*}
+    \boxed{y(x, t) = f(x+ct) + g(x-ct)}
+\end{equation*}
+Avec les conditions initiales et limites, on obtient:
+\begin{itemize}
+	\item $g(x) = -f(-x)$
+	\item $y(x_0, \bullet)$ est de période $T_0 = \frac{2L}c$
+	\item $$f(x) = \frac {s_0(x)}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)$$
+	\item \begin{equation*}
+            \begin{cases}
+                f(x) = \frac{s_0(x)}2 + f(0) \\
+                g(x) = -f(-x) = \frac{s_0(x)}2 - f(0)
+             \end{cases}
+       \end{equation*}
+\end{itemize}
+\end{frame}
+\begin{frame}
+    \frametitle{Discrétisation}
+    On pose:
+    \begin{equation*}
+        \boxed{x \approx m\Delta x, t \approx n\Delta t \text{ et } c = \frac {\Delta x}{\Delta t}}
+    \end{equation*}
+    On a donc:
+    $f(x+ct) \approx f(m\Delta x + c n \Delta t) = f(\Delta x (m+n))$
+    $g(x-ct) \approx f(m\Delta x - c n \Delta t) = f(\Delta x (m-n))$
+
+    On définie:
+    \begin{equation*}
+       \begin{cases}
+            y_g(m, n) = f(\Delta x (m+n)) \\
+            y_d(m, n) = f(\Delta x (m-n))
+        \end{cases}
+    \end{equation*}
+
+    On obtient donc les formules de récurrences:
+    \begin{equation*}
+        \boxed{
+        \begin{cases}
+            y_g(m, n+1) = y_g(m+1, n) \\
+            y_d(m, n) = y_d(m-1, n)
+         \end{cases}}
+    \end{equation*}
+
+    et les conditions aux limites:
+    $y_g(N, n) = -y_d(N,n)$ et $y_d(0, n) = -y_g(0, n)$
+    \end{frame}
+    \begin{frame}
+    \frametitle{Retour au guide d'onde}
+    \begin{tikzpicture}[
+    >=triangle 60, draw=blue,
+    every path/.style={semithick},
+    roundnode/.style={circle, draw, fill=white, semithick, minimum size=5mm, inner sep=0pt},
+    squarednode/.style={rectangle, draw, fill=white, semithick, minimum size=5mm, rounded corners=0.1pt},
+    trianglenode/.style={isosceles triangle, draw, semithick, minimum height=2mm,inner sep=0pt, shape border rotate=180},
+    ]
+
+    \node[squarednode, minimum width=4cm] (delay1) {ligne de delay de taille N};
+    \node[squarednode, minimum width=4cm] (delay2) at (0, -2) {ligne de delay de taille N};
+    \node[roundnode, text=blue] (plus) at (-0.5, -1) {+};
+
+    \draw[->] (delay1.east) -- (2.8, 0) -- (2.8, -2) -- (delay2.east);
+    \draw[->] (delay2.west) -- (-2.8, -2) -- (-2.8, 0) -- (delay1.west);
+    \draw[->] (-0.5, -0.3) -- (plus.north);
+    \draw[->] (-0.5, -1.7) -- (plus.south);
+    \draw[->] (plus.east) -- (0.4, -1);
+
+
+    \end{tikzpicture}
+    \end{frame}
+\end{document}
