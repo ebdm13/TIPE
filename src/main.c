@@ -239,8 +239,8 @@ signal_t** compute_all_loop_y(signal_t* exitation, sp_t* string_param, float dx,
 int main(){
     sp_t p = {0.4, 0.6, 0.03, 1.23, 776.6, 0.25,0.000075, 0.58};
     // signal_t* in = gaussian(0.002, 1000, 0.0002, 0.000005, 200000);
-    signal_t* in = gaussian(0.002, 200000, 0.0005, 0.00002, 500000);
-    // signal_t* in = gaussian(0.002, 200000, 0.00002, 0.000002, 500000);
+    // signal_t* in = gaussian(0.002, 200000, 0.0005, 0.00002, 500000);
+    signal_t* in = gaussian(0.002, 200000, 0.00002, 0.000002, 500000);
     write_data("in.txt", in);
     float dx = 0.0005;
     signal_t** s = compute_all_y(in, &p, dx);

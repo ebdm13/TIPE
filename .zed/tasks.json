@@ -1,0 +1,8 @@
+[
+    {
+        "label": "texlive",
+        "command": "pdflatex",
+        "args": ["-shell-escape", "$ZED_FILE"],
+        "cwd": "$ZED_DIRNAME"
+    }
+]
