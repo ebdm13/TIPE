@@ -31,7 +31,7 @@ sr, dx, n, tab = read_mult_data("out_mult.txt")
 
 t_end = len(tab[0]) / sr
 x_end = n * dx
-
+print(x_end)
 t0 = 0.0
 i_t = int(t0 * sr)
 

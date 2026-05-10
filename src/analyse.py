@@ -1,6 +1,44 @@
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.widgets import Slider
+
+
+def afficher_spectre(signal, fe=1.0):
+    """
+    Affiche le spectre d'un signal réel.
+
+    Paramètres
+    ----------
+    signal : array-like
+        Tableau contenant les échantillons du signal.
+    fe : float
+        Fréquence d'échantillonnage (Hz). Par défaut : 1 Hz.
+    """
+
+    # Conversion en tableau numpy
+    signal = np.asarray(signal)
+
+    # Nombre d'échantillons
+    N = len(signal)
+
+    # Transformée de Fourier
+    spectre = np.fft.fft(signal)
+
+    # Fréquences associées
+    frequences = np.fft.fftfreq(N, d=1 / fe)
+
+    # On garde uniquement les fréquences positives
+    indices = frequences >= 0
+    frequences = frequences[indices]
+    amplitudes = np.abs(spectre[indices]) / N
+
+    # Affichage
+    plt.figure(figsize=(8, 4))
+    plt.plot(frequences, amplitudes)
+    plt.xlabel("Fréquence (Hz)")
+    plt.ylabel("Amplitude")
+    plt.title("Spectre du signal")
+    plt.grid(True)
+    plt.show()
 
 
 def read_data(filename: str):
@@ -51,42 +89,5 @@ plt.plot(t_tab, tab1)
 # plt.ylabel("y en m")
 # plt.title(f"t = {t}s")
 plt.show()
+afficher_spectre(tab1, sr)
 #
-fig, ax = plt.subplots()
-plt.subplots_adjust(bottom=0.25)
-
-y_max = max(max(row) for row in tab)
-y_min = min(min(row) for row in tab)
-ax.set_ylim(y_min, y_max)
-
-(line,) = ax.plot(x, y)
-ax.set_xlabel("x en m")
-ax.set_ylabel("y en m")
-title = ax.set_title(f"t = {t0:.6f} s")
-
-# --- Slider ---
-ax_slider = plt.axes([0.2, 0.1, 0.6, 0.03])
-slider = Slider(
-    ax=ax_slider,
-    label="t (s)",
-    valmin=0,
-    valmax=t_end,
-    valinit=t0,
-)
-
-
-def update(val):
-    t = slider.val
-    i_t = int(t * sr)
-    if i_t >= len(tab[0]):
-        i_t = len(tab[0]) - 1
-
-    y = [tab[i][i_t] for i in range(n_x)]
-    line.set_ydata(y)
-    title.set_text(f"t = {t:.6f} s")
-    fig.canvas.draw_idle()
-
-
-slider.on_changed(update)
-
-# plt.show()
