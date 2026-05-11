@@ -67,6 +67,35 @@ w_var* compute_wave_num(int n, float dt, sp_t* string_param){
     return v;
 }
 
+void write_vars(int n, float dt, sp_t* string_param){
+    w_var* v = compute_wave_num(n, dt, string_param);
+    signal_t* c_s = empty_signal(n/2+1, (int)(n * dt));
+    signal_t* c_d = empty_signal(n/2+1, (int)(n * dt));
+    signal_t* alpha_s = empty_signal(n/2+1, (int)(n * dt));
+    signal_t* alpha_d = empty_signal(n/2+1, (int)(n * dt));
+    signal_t* g_s = empty_signal(n/2+1, (int)(n * dt));
+    signal_t* g_d= empty_signal(n/2+1, (int)(n * dt));
+
+    for (int i = 1; i < n/2+1; i++) {
+        float w = 2.0 * M_PI * i / (n * dt);
+        c_s->content[i] = w / crealf(v->k_s[i]);
+        c_d->content[i] = w / crealf(v->k_d[i]);
+        alpha_s->content[i] = -cimagf(v->k_s[i]);
+        alpha_d->content[i] = -cimagf(v->k_d[i]);
+        g_s->content[i] = cabsf(v->g_s[i]);
+        g_d->content[i] = cabsf(v->g_d[i]);
+    }
+
+    signal_t* tab[6] = {c_s, c_d, alpha_s, alpha_d, g_s, g_d};
+    write_multiple_data("vars.txt", tab, 6, 1/(n*dt));
+    free_signal(c_s);
+    free_signal(c_d);
+    free_signal(alpha_s);
+    free_signal(alpha_d);
+    free_signal(g_s);
+    free_signal(g_d);
+}
+
 void simple_delay(){
     int n = 100;
     float dt = 7.0/(n-1);
@@ -102,6 +131,57 @@ void simple_delay(){
     fftwf_free(Tab2);
     free_signal(s1);
     free_signal(s2);
+}
+
+
+signal_t* simple_loop(signal_t* exitation, sp_t* string_param, int loop_nb){
+    int n = exitation->size;
+    sp_t* p = string_param;
+    float dt = 1 / (float)(exitation->samplerate);
+    float c = sqrt(p->t / p->mu);
+    w_var* v = compute_wave_num(n, dt, p);
+
+    float* s = fftwf_alloc_real(n);
+    memcpy(s, exitation->content, sizeof(float) * n);
+    fftwf_complex* cs = fftwf_alloc_complex(n/2 + 1);
+    fftwf_complex* yg = fftwf_alloc_complex(n/2 + 1);
+    fftwf_complex* yd = fftwf_alloc_complex(n/2 + 1);
+
+    fftwf_plan plan = fftwf_plan_dft_r2c_1d(n, s, cs, FFTW_ESTIMATE);
+    fftwf_execute(plan);
+
+    // Initialisation
+    for (int i = 0; i < n/2 + 1; i++) {
+        float w = 2.0 * M_PI * i / (n * dt);
+        yg[i] = -cs[i] * cexp(-I*p->x_p * w / c);
+        yd[i] = -cs[i] * cexp(-I*(p->l - p->x_p) * w / c);
+        cs[i] = cs[i] * cexp(-I*fabs(p->x_p - p->x_l) * w / c);
+    }
+
+    for (int _ = 0; _ < loop_nb; _++) {
+        for (int i = 0; i < n/2 + 1; i++) {
+            float w = 2.0 * M_PI * i / (n * dt);
+            cs[i] += yg[i] * cexp(-I*p->x_l * w /c) + yd[i] * cexp(-I * (p->l - p->x_l) * w / c);
+            complex float temp = yd[i];
+            yd[i] = -yg[i] * cexp(-I*p->l*w/c);
+            yg[i] = -temp * cexp(-I*p->l*w/c);
+        }
+    }
+    fftwf_plan p2 = fftwf_plan_dft_c2r_1d(n, cs, s, FFTW_ESTIMATE);
+    fftwf_execute(p2);
+    for (int i = 0; i < n; i++) {
+        s[i] = s[i] / (float)(n);
+    }
+
+    signal_t* y = create_from(n, exitation->samplerate, s);
+    fftwf_destroy_plan(plan);
+    fftwf_destroy_plan(p2);
+    fftwf_free(s);
+    fftwf_free(cs);
+    fftwf_free(yg);
+    fftwf_free(yd);
+
+    return y;
 }
 
 signal_t* delay_loop_one(signal_t* exitation, sp_t* string_param, int loop_nb){
@@ -228,23 +308,29 @@ signal_t** compute_all_y(signal_t* exitation, sp_t* string_param, float dx){
 signal_t** compute_all_loop_y(signal_t* exitation, sp_t* string_param, float dx, int loop_nb){
     sp_t* p = string_param;
     int n = p->l / dx + 1;
+    float c = sqrt(p->t / p->mu);
+    printf("T = %f\n", 2 * loop_nb * p->l / c);
     signal_t** res = malloc(n * sizeof(signal_t*));
     for (int i = 0; i < n; i++) {
         p->x_l = i * dx;
-        res[i] = delay_loop_one(exitation, p, loop_nb);
+        res[i] = simple_loop(exitation, p, loop_nb);
+        // res[i] = delay_loop_one(exitation, p, loop_nb);
     }
     return res;
 }
+
 
 int main(){
     sp_t p = {0.4, 1, 0.03, 1.23, 776.6, 0.25,0.000075, 0.58};
     // signal_t* in = gaussian(0.002, 1000, 0.0002, 0.000005, 200000);
     // signal_t* in = gaussian(0.002, 200000, 0.0005, 0.00002, 500000);
-    signal_t* in = gaussian(0.02, 200000, 0.00002, 0.000002, 500000);
-    write_data("in.txt", in);
+    // signal_t* in = gaussian(0.02, 200000, 0.00002, 0.000002, 500000);
+    signal_t* in = gaussian(0.1, 1, 0.00002, 0.0002, 50000);
+    // write_data("in.txt", in);
+    float dt = 1 / (float)(in->samplerate);
     float dx = 0.0005;
     // signal_t** s = compute_all_y(in, &p, dx);
-    signal_t** s = compute_all_loop_y(in, &p, dx, 0);
+    signal_t** s = compute_all_loop_y(in, &p, dx, 3);
     // signal_t* s = compute_y(in, &p);
     // int n = (int)((p.x_l - p.x_p) / dx) + 1;
     int n = (int)(p.l / dx) + 1;
