@@ -4,5 +4,8 @@ echo:
 ks:
 	gcc utils.c eks.c -o eks -lsndfile -lfftw3f -O3
 
+test_conv:
+	gcc utils.c test_convolve.c -o test_conv -lm -lsndfile -lfftw3f -g
+
 main:
-	gcc utils.c main.c -o prog -lm -lsndfile -lfftw3f -g
+	gcc utils.c main.c -o prog -lm -lsndfile -lfftw3f -g -O3 -march=native -ffast-math

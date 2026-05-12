@@ -4,6 +4,8 @@
 #include <fftw3.h>
 #include <stdio.h>
 #include <string.h>
+#include <assert.h>
+#include <time.h>
 
 typedef struct string_param {
     float x_p;
@@ -22,6 +24,15 @@ typedef struct wave_var {
    float complex* g_s;
    float complex* g_d;
 } w_var;
+
+typedef struct loop_context {
+    float* s;
+    fftwf_complex* cs;
+    fftwf_complex* temp_res;
+    fftwf_complex* y_d;
+    fftwf_complex* y_g;
+    fftwf_plan plan;
+} loop_ctx;
 
 /* Retourne une gausienne de durée d, et d'expression: a * exp[-(x-b)²/(2c²)] */
 signal_t* gaussian(float d, float a, float b, float c, int samplerate){
@@ -87,13 +98,19 @@ void write_vars(int n, float dt, sp_t* string_param){
     }
 
     signal_t* tab[6] = {c_s, c_d, alpha_s, alpha_d, g_s, g_d};
-    write_multiple_data("vars.txt", tab, 6, 1/(n*dt));
+    write_multiple_data("vars.bin", tab, 6, 1/(n*dt));
     free_signal(c_s);
     free_signal(c_d);
     free_signal(alpha_s);
     free_signal(alpha_d);
     free_signal(g_s);
     free_signal(g_d);
+
+    free(v->k_s);
+    free(v->k_d);
+    free(v->g_s);
+    free(v->g_d);
+    free(v);
 }
 
 void simple_delay(){
@@ -131,131 +148,6 @@ void simple_delay(){
     fftwf_free(Tab2);
     free_signal(s1);
     free_signal(s2);
-}
-
-
-signal_t* simple_loop(signal_t* exitation, sp_t* string_param, int loop_nb){
-    int n = exitation->size;
-    sp_t* p = string_param;
-    float dt = 1 / (float)(exitation->samplerate);
-    float c = sqrt(p->t / p->mu);
-    w_var* v = compute_wave_num(n, dt, p);
-
-    float* s = fftwf_alloc_real(n);
-    memcpy(s, exitation->content, sizeof(float) * n);
-    fftwf_complex* cs = fftwf_alloc_complex(n/2 + 1);
-    fftwf_complex* yg = fftwf_alloc_complex(n/2 + 1);
-    fftwf_complex* yd = fftwf_alloc_complex(n/2 + 1);
-
-    fftwf_plan plan = fftwf_plan_dft_r2c_1d(n, s, cs, FFTW_ESTIMATE);
-    fftwf_execute(plan);
-
-    // Initialisation
-    for (int i = 0; i < n/2 + 1; i++) {
-        float w = 2.0 * M_PI * i / (n * dt);
-        yg[i] = -cs[i] * cexp(-I*p->x_p * w / c);
-        yd[i] = -cs[i] * cexp(-I*(p->l - p->x_p) * w / c);
-        cs[i] = cs[i] * cexp(-I*fabs(p->x_p - p->x_l) * w / c);
-    }
-
-    for (int _ = 0; _ < loop_nb; _++) {
-        for (int i = 0; i < n/2 + 1; i++) {
-            float w = 2.0 * M_PI * i / (n * dt);
-            cs[i] += yg[i] * cexp(-I*p->x_l * w /c) + yd[i] * cexp(-I * (p->l - p->x_l) * w / c);
-            complex float temp = yd[i];
-            yd[i] = -yg[i] * cexp(-I*p->l*w/c);
-            yg[i] = -temp * cexp(-I*p->l*w/c);
-        }
-    }
-    fftwf_plan p2 = fftwf_plan_dft_c2r_1d(n, cs, s, FFTW_ESTIMATE);
-    fftwf_execute(p2);
-    for (int i = 0; i < n; i++) {
-        s[i] = s[i] / (float)(n);
-    }
-
-    signal_t* y = create_from(n, exitation->samplerate, s);
-    fftwf_destroy_plan(plan);
-    fftwf_destroy_plan(p2);
-    fftwf_free(s);
-    fftwf_free(cs);
-    fftwf_free(yg);
-    fftwf_free(yd);
-
-    return y;
-}
-
-signal_t* delay_loop_one(signal_t* exitation, sp_t* string_param, int loop_nb){
-    int n = exitation->size;
-    sp_t* p = string_param;
-    float dt = 1 / (float)(exitation->samplerate);
-    float c = sqrt(p->t / p->mu);
-    w_var* v = compute_wave_num(n, dt, p);
-
-    float* s = fftwf_alloc_real(n);
-    memcpy(s, exitation->content, sizeof(float) * n);
-    fftwf_complex* cs = fftwf_alloc_complex(n/2 + 1);
-    fftwf_complex* ys1 = fftwf_alloc_complex(n/2 + 1);
-    fftwf_complex* ys2 = fftwf_alloc_complex(n/2 + 1);
-    fftwf_complex* yd1 = fftwf_alloc_complex(n/2 + 1);
-    fftwf_complex* yd2 = fftwf_alloc_complex(n/2 + 1);
-    fftwf_plan plan = fftwf_plan_dft_r2c_1d(n, s, cs, FFTW_ESTIMATE);
-    fftwf_execute(plan);
-
-    // Convertion force -> mouvement
-    for (int i = 1; i < n/2+1; i++) {
-        ys1[i] = v->g_s[i] * cs[i];
-        ys2[i] = v->g_s[i] * cs[i];
-        yd1[i] = v->g_d[i] * cs[i];
-        yd2[i] = v->g_d[i] * cs[i];
-    }
-
-    float x = fabs(p->x_p - p->x_l);
-    // float complex h = (-1 / (2 * p->mu * c * c)) * (x + p->k * cexp(-c * x/p->k) / c);
-    // cs[0] = cs[0] * h;
-    cs[0] = 0;
-    // Premier calcul de cs
-    for (int i = 1; i < n/2+1; i++) {
-        float complex h = v->g_s[i] * cexp(-v->k_s[i] * I * x) + v->g_d[i] * cexp(-v->k_d[i] * I * x);
-        cs[i] = cs[i] * h;
-    }
-
-    // premier contact avec les bords
-    for (int i = 1; i < n/2+1; i++) {
-        ys1[i] *= cexp(-I * v->k_s[i] * p->x_p);
-        yd1[i] *= cexp(-I * v->k_d[i] * p->x_p);
-        ys2[i] *= cexp(-I * v->k_s[i] * (p->l - p->x_p));
-        yd2[i] *= cexp(-I * v->k_d[i] * (p->l - p->x_p));
-    }
-
-    for (int k = 0; k < loop_nb; k++) {
-        for (int i = 1; i < n/2+1; i++) {
-            cs[i] -= ys1[i] * cexp(-I * v->k_s[i] * p->x_l) + yd1[i] * cexp(-I * v->k_d[i] * p->x_l)
-                + ys2[i] * cexp(-I * v->k_s[i] * (p->l - p->x_l)) + yd2[i] * cexp(-I * v->k_d[i] * (p->l - p->x_l));
-            float complex temp = ys1[i];
-            ys1[i] = -cexp(-I * v->k_s[i] * p->l) * ys2[i];
-            ys2[i] = -cexp(-I * v->k_s[i] * p->l) * temp;
-            temp = yd1[i];
-            yd1[i] = -cexp(-I * v->k_d[i] * p->l) * yd2[i];
-            yd2[i] = -cexp(-I * v->k_d[i] * p->l) * temp;
-        }
-    }
-
-    fftwf_plan p2 = fftwf_plan_dft_c2r_1d(n, cs, s, FFTW_ESTIMATE);
-    fftwf_execute(p2);
-    for (int i = 0; i < n; i++) {
-        s[i] = s[i] / (float)(n);
-    }
-
-    signal_t* y = create_from(n, exitation->samplerate, s);
-    fftwf_destroy_plan(plan);
-    fftwf_destroy_plan(p2);
-    fftwf_free(s);
-    fftwf_free(cs);
-    fftwf_free(ys1);
-    fftwf_free(ys2);
-    fftwf_free(yd1);
-    fftwf_free(yd2);
-    return y;
 }
 
 signal_t* compute_y(signal_t* exitation, sp_t* string_param){
@@ -305,37 +197,170 @@ signal_t** compute_all_y(signal_t* exitation, sp_t* string_param, float dx){
     return res;
 }
 
+signal_t* simple_loop(signal_t* exitation, sp_t* string_param, int loop_nb){
+    int n = exitation->size;
+    sp_t* p = string_param;
+    float dt = 1 / (float)(exitation->samplerate);
+    w_var* v = compute_wave_num(n, dt, p);
+    float c = sqrt(p->t / p->mu);
+
+    float* s = fftwf_alloc_real(n);
+    memcpy(s, exitation->content, sizeof(float) * n);
+    fftwf_complex* cs = fftwf_alloc_complex(n/2 + 1);
+    fftwf_complex* yg = fftwf_alloc_complex(n/2 + 1);
+    fftwf_complex* yd = fftwf_alloc_complex(n/2 + 1);
+
+    fftwf_plan plan = fftwf_plan_dft_r2c_1d(n, s, cs, FFTW_ESTIMATE);
+    fftwf_execute(plan);
+
+    // Initialisation
+    for (int i = 0; i < n/2 + 1; i++) {
+        float w = 2.0 * M_PI * i / (n * dt);
+        // complex float k = w/c;
+        complex float k = v->k_s[i];
+        yg[i] = -cs[i] * cexp(-I*p->x_p * k);
+        yd[i] = -cs[i] * cexp(-I*(p->l - p->x_p) * k);
+        cs[i] = cs[i] * cexp(-I*fabs(p->x_p - p->x_l) * k);
+    }
+
+    for (int _ = 0; _ < loop_nb; _++) {
+        for (int i = 0; i < n/2 + 1; i++) {
+            float w = 2.0 * M_PI * i / (n * dt);
+            // complex float k = w/c;
+            complex float k = v->k_s[i];
+            cs[i] += yg[i] * cexp(-I*p->x_l * k) + yd[i] * cexp(-I * (p->l - p->x_l) * k);
+            complex float temp = yd[i];
+            yd[i] = -yg[i] * cexp(-I*p->l*k);
+            yg[i] = -temp * cexp(-I*p->l*k);
+        }
+    }
+    fftwf_plan p2 = fftwf_plan_dft_c2r_1d(n, cs, s, FFTW_ESTIMATE);
+    fftwf_execute(p2);
+    for (int i = 0; i < n; i++) {
+        s[i] = s[i] / (float)(n);
+    }
+
+    signal_t* y = create_from(n, exitation->samplerate, s);
+    fftwf_destroy_plan(plan);
+    fftwf_destroy_plan(p2);
+    fftwf_free(s);
+    fftwf_free(cs);
+    fftwf_free(yg);
+    fftwf_free(yd);
+    free(v->g_d);
+    free(v->g_s);
+    free(v->k_d);
+    free(v->k_s);
+    free(v);
+    return y;
+}
+
+signal_t* simple_loop_opt(signal_t* exitation, sp_t* string_param, w_var* v, loop_ctx* ctx, int loop_nb){
+    int n = exitation->size;
+    sp_t* p = string_param;
+    float dt = 1 / (float)(exitation->samplerate);
+    float c = sqrt(p->t / p->mu);
+
+    // Initialisation
+    for (int i = 0; i < n/2 + 1; i++) {
+        // float w = 2.0 * M_PI * i / (n * dt);
+        // complex float k = w/c;
+        complex float k = v->k_s[i];
+        ctx->y_g[i] = -ctx->cs[i] * cexp(-I*p->x_p * k);
+        ctx->y_d[i] = -ctx->cs[i] * cexp(-I*(p->l - p->x_p) * k);
+        ctx->temp_res[i] = ctx->cs[i] * cexp(-I*fabs(p->x_p - p->x_l) * k);
+    }
+
+    for (int _ = 0; _ < loop_nb; _++) {
+        for (int i = 0; i < n/2 + 1; i++) {
+            // float w = 2.0 * M_PI * i / (n * dt);
+            // complex float k = w/c;
+            complex float k = v->k_s[i];
+            ctx->temp_res[i] += ctx->y_g[i] * cexp(-I*p->x_l * k) + ctx->y_d[i] * cexp(-I * (p->l - p->x_l) * k);
+            complex float temp = ctx->y_d[i];
+            ctx->y_d[i] = -ctx->y_g[i] * cexp(-I*p->l*k);
+            ctx->y_g[i] = -temp * cexp(-I*p->l*k);
+        }
+    }
+    fftwf_execute(ctx->plan);
+    for (int i = 0; i < n; i++) {
+        ctx->s[i] = ctx->s[i] / (float)(n);
+    }
+
+    signal_t* y = create_from(n, exitation->samplerate, ctx->s);
+
+
+    return y;
+}
+
 signal_t** compute_all_loop_y(signal_t* exitation, sp_t* string_param, float dx, int loop_nb){
     sp_t* p = string_param;
+    float dt = 1 / (float)(exitation->samplerate);
+    w_var* v = compute_wave_num(exitation->size, dt, p);
     int n = p->l / dx + 1;
     float c = sqrt(p->t / p->mu);
-    printf("T = %f\n", 2 * loop_nb * p->l / c);
     signal_t** res = malloc(n * sizeof(signal_t*));
+
+    int size = exitation->size;
+    float* s = fftwf_alloc_real(size);
+    memcpy(s, exitation->content, sizeof(float) * size);
+    fftwf_complex* cs = fftwf_alloc_complex(size/2 + 1);
+    fftwf_complex* temp_res = fftwf_alloc_complex(size/2 + 1);
+    fftwf_complex* yg = fftwf_alloc_complex(size/2 + 1);
+    fftwf_complex* yd = fftwf_alloc_complex(size/2 + 1);
+
+    fftwf_plan plan = fftwf_plan_dft_r2c_1d(size, s, cs, FFTW_ESTIMATE);
+    fftwf_execute(plan);
+    fftwf_plan p2 = fftwf_plan_dft_c2r_1d(size, temp_res, s, FFTW_ESTIMATE);
+    loop_ctx ctx = {s, cs, temp_res, yd, yg, p2};
+
     for (int i = 0; i < n; i++) {
         p->x_l = i * dx;
-        res[i] = simple_loop(exitation, p, loop_nb);
-        // res[i] = delay_loop_one(exitation, p, loop_nb);
+        res[i] = simple_loop_opt(exitation, p, v, &ctx, loop_nb);
+        printf("\r%d / %d", i+1, n);
+        fflush(stdout);
     }
+    printf("\n");
+
+    free(v->g_d);
+    free(v->g_s);
+    free(v->k_d);
+    free(v->k_s);
+    free(v);
+
+    fftwf_destroy_plan(plan);
+    fftwf_destroy_plan(p2);
+    fftwf_free(s);
+    fftwf_free(temp_res);
+    fftwf_free(cs);
+    fftwf_free(yg);
+    fftwf_free(yd);
     return res;
 }
 
 
 int main(){
-    sp_t p = {0.4, 1, 0.03, 1.23, 776.6, 0.25,0.000075, 0.58};
+    sp_t p = {0.4, 1, 0.03, 1.23, 776.6, 5,0.000075, 0.58};
+    float c = sqrtf(p.t / p.mu);
+    assert(p.b2 * c * c != 2 * p.k * p.k * p.b1);
     // signal_t* in = gaussian(0.002, 1000, 0.0002, 0.000005, 200000);
     // signal_t* in = gaussian(0.002, 200000, 0.0005, 0.00002, 500000);
     // signal_t* in = gaussian(0.02, 200000, 0.00002, 0.000002, 500000);
-    signal_t* in = gaussian(0.1, 1, 0.00002, 0.0002, 50000);
-    // write_data("in.txt", in);
+    signal_t* in = gaussian(2, 1, 0.001, 0.0002, 20000);
+    write_data("in.bin", in);
     float dt = 1 / (float)(in->samplerate);
-    float dx = 0.0005;
+    float dx = 0.005;
     // signal_t** s = compute_all_y(in, &p, dx);
-    signal_t** s = compute_all_loop_y(in, &p, dx, 3);
+    clock_t start = clock();
+    signal_t** s = compute_all_loop_y(in, &p, dx, 200);
+    clock_t end = clock();
+    printf("Temps d'exec: %.2fs\n", (float)((end - start) / CLOCKS_PER_SEC));
     // signal_t* s = compute_y(in, &p);
     // int n = (int)((p.x_l - p.x_p) / dx) + 1;
     int n = (int)(p.l / dx) + 1;
     // write_data("out.txt", s);
-    write_multiple_data("out_mult.txt", s, n, dx);
+    // write_vars(in->size, dt, &p);
+    write_multiple_data("out_mult.bin", s, n, dx);
 
     for (int i = 0; i < n; i++) {
         free_signal(s[i]);

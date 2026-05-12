@@ -41,53 +41,49 @@ def afficher_spectre(signal, fe=1.0):
     plt.show()
 
 
-def read_data(filename: str):
-    with open(filename, "r") as file:
-        content = file.read()
-        s = content.split("\n")
-        samplerate = int(s[0])
-        tab = list(map(float, s[1].split(" ")[:-1]))
-    return samplerate, tab
+def read_data(filename):
+    with open(filename, "rb") as f:
+        samplerate = np.fromfile(f, np.int32, 1)[0]
+        size = np.fromfile(f, np.int32, 1)[0]
+        data = np.fromfile(f, np.float32, size)
+    return samplerate, size, data
 
 
-def read_mult_data(filename: str):
-    with open(filename, "r") as file:
-        content = file.read()
-        s = content.split("\n")
-        samplerate, dx = s[0].split(" ")
-        samplerate = int(samplerate)
-        dx = float(dx)
-        n = len(s)
-        tab = []
-        for i in range(1, len(s) - 1):
-            tab.append(list(map(float, s[i].split(" ")[:-1])))
-    return samplerate, dx, n - 2, tab
+def read_mult_data(filename):
+    with open(filename, "rb") as f:
+        samplerate = np.fromfile(f, np.int32, 1)[0]
+        n = np.fromfile(f, np.int32, 1)[0]
+        size = np.fromfile(f, np.int32, 1)[0]
+        dx = np.fromfile(f, np.float32, 1)[0]
+
+        data = np.fromfile(f, np.float32, n * size)
+    data = data.reshape((n, size))
+    return samplerate, n, size, dx, data
 
 
-_, tab1 = read_data("in.txt")
-sr, dx, n, tab = read_mult_data("out_mult.txt")
-print("n", n)
-t_end = len(tab[0]) / sr
+_, _, tab1 = read_data("in.bin")
+sr, n, size, dx, tab = read_mult_data("out_mult.bin")
+
+print(f"n: {n}, size: {size}\n")
+
+t_end = size / sr
 x_end = n * dx
+
 print(f"t_end: {t_end}, x_end: {x_end}")
 
 t0 = 0.0
-i_t = int(t0 * sr)
-x_last = x_end
-n_x = int(x_last / dx)
-y = []
+i_t = round(t0 * sr)
 
-for i in range(n_x):
-    y.append(tab[i][i_t])
+# Extraction colonne instantanée
+y = tab[:, i_t]
 
-x = [i * dx for i in range(n_x)]
-t_tab = [i * (1 / sr) for i in range(len(tab1))]
+# Axes
+x = np.arange(n) * dx
+t_tab = np.arange(size) / sr
+
 plt.plot(t_tab, tab1)
-# plt.plot(t_tab, tab[150])
 # plt.plot(x, y)
-# plt.xlabel("x en m")
-# plt.ylabel("y en m")
-# plt.title(f"t = {t}s")
+
 plt.show()
 afficher_spectre(tab1, sr)
 #

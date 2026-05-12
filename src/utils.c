@@ -65,24 +65,28 @@ signal_t* create_from(int size, int samplerate, float* content){
 }
 
 void write_data(char* filename, signal_t* s){
-    FILE* f = fopen(filename, "w+");
-    fprintf(f, "%d\n", s->samplerate);
-    for (int i = 0; i < s->size; i++) {
-        fprintf(f, "%.10f ", s->content[i]);
-    }
-    fprintf(f, "\n");
+    FILE* f = fopen(filename, "wb");
+    fwrite(&s->samplerate, sizeof(int), 1, f);
+    fwrite(&s->size, sizeof(int), 1, f);
+    fwrite(s->content, sizeof(float), s->size, f);
     fclose(f);
 }
 
 void write_multiple_data(char* filename, signal_t** s, int n, float dx){
-    FILE* f = fopen(filename, "w+");
-    fprintf(f, "%d %f\n", s[0]->samplerate, dx);
-    for (int j = 0; j < n; j++) {
-        for (int i = 0; i < s[j]->size; i++) {
-            fprintf(f, "%.10f ", s[j]->content[i]);
-        }
-        fprintf(f, "\n");
+    FILE* f = fopen(filename, "wb");
+
+    int samplerate = s[0]->samplerate;
+    int size = s[0]->size;
+
+    fwrite(&samplerate, sizeof(int), 1, f);
+    fwrite(&n, sizeof(int), 1, f);
+    fwrite(&size, sizeof(int), 1, f);
+    fwrite(&dx, sizeof(float), 1, f);
+
+    for (int j = 0; j < n; j++){
+        fwrite(s[j]->content, sizeof(float), size, f);
     }
+
     fclose(f);
 }
 
@@ -162,6 +166,10 @@ signal_t* fft_convolve(signal_t* s1, signal_t* s2){
     fftwf_execute(p3);
 
     signal_t* res = empty_signal(n, s1->samplerate);
+
+    for (int i = 0; i < n; i++) {
+        f1[i] = f1[i] / (float)(n);
+    }
     memcpy(res->content, f1, n * sizeof(float));
 
     fftwf_destroy_plan(p1);

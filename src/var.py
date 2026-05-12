@@ -2,32 +2,28 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def read_data(filename: str):
-    with open(filename, "r") as file:
-        content = file.read()
-        s = content.split("\n")
-        samplerate = int(s[0])
-        tab = list(map(float, s[1].split(" ")[:-1]))
-    return samplerate, tab
+def read_data(filename):
+    with open(filename, "rb") as f:
+        samplerate = np.fromfile(f, np.int32, 1)[0]
+        size = np.fromfile(f, np.int32, 1)[0]
+        data = np.fromfile(f, np.float32, size)
+    return samplerate, size, data
 
 
-def read_mult_data(filename: str):
-    with open(filename, "r") as file:
-        content = file.read()
-        s = content.split("\n")
-        samplerate, dx = s[0].split(" ")
-        samplerate = int(samplerate)
-        dx = float(dx)
-        n = len(s)
-        tab = []
-        for i in range(1, len(s) - 1):
-            tab.append(list(map(float, s[i].split(" ")[:-1])))
-    return samplerate, dx, n - 2, tab
+def read_mult_data(filename):
+    with open(filename, "rb") as f:
+        samplerate = np.fromfile(f, np.int32, 1)[0]
+        n = np.fromfile(f, np.int32, 1)[0]
+        size = np.fromfile(f, np.int32, 1)[0]
+        dx = np.fromfile(f, np.float32, 1)[0]
+
+        data = np.fromfile(f, np.float32, n * size)
+    data = data.reshape((n, size))
+    return samplerate, n, size, dx, data
 
 
-_, T, _, tab = read_mult_data("vars.txt")
+_, _, n, T, tab = read_mult_data("vars.bin")
 c_s, c_d, alpha_s, alpha_d, g_s, g_d = (tab[0], tab[1], tab[2], tab[3], tab[4], tab[5])
-n = len(tab[0])
 f = [i * T for i in range(n)]
 
 
