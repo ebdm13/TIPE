@@ -46,6 +46,23 @@ signal_t* gaussian(float d, float a, float b, float c, int samplerate){
     return s;
 }
 
+signal_t* triangle(float d, float y_max, float t_min, float t_max, float sustain, int samplerate){
+    float dt = 1.0 / (float)(samplerate);
+    int n = d * samplerate;
+    signal_t* s = empty_signal(n, samplerate);
+    for (int i = 0; i < n; i++) {
+        float t = i * dt;
+        if (t_min <= t && t <= t_max){
+            s->content[i] = y_max / (t_max - t_min) * (t - t_min);
+        } else if (t >= t_max && t - t_max <= sustain){
+            s->content[i] = y_max;
+        } else {
+            s->content[i] = 0;
+        }
+    }
+    return s;
+}
+
 w_var* compute_wave_num(int n, float dt, sp_t* string_param){
     w_var* v = malloc(sizeof(w_var));
     v->k_d = malloc((n/2+1) * sizeof(float complex));
@@ -340,33 +357,40 @@ signal_t** compute_all_loop_y(signal_t* exitation, sp_t* string_param, float dx,
 
 
 int main(){
-    sp_t p = {0.4, 1, 0.03, 1.23, 776.6, 5,0.000075, 0.58};
+    // sp_t p = {0.4, 1, 0.03, 1.23, 776.6, 5,0.000075, 0.58}; // C2
+    sp_t p = {0.4, 1, 0.001, 0.63, 96.81, 1.1,0.00027, 1.25}; // C4
     float c = sqrtf(p.t / p.mu);
     assert(p.b2 * c * c != 2 * p.k * p.k * p.b1);
+    printf("f_0 = %.2fHz\n", c / (2*p.l));
     // signal_t* in = gaussian(0.002, 1000, 0.0002, 0.000005, 200000);
     // signal_t* in = gaussian(0.002, 200000, 0.0005, 0.00002, 500000);
     // signal_t* in = gaussian(0.02, 200000, 0.00002, 0.000002, 500000);
-    signal_t* in = gaussian(2, 1, 0.001, 0.0002, 20000);
+
+    // signal_t* in = gaussian(2, 1, 0.001, 0.0002, 20000);
+    signal_t* in = triangle(4.68435416, 1, 0.001, 0.005, 0, 44100);
     write_data("in.bin", in);
     float dt = 1 / (float)(in->samplerate);
     float dx = 0.005;
     // signal_t** s = compute_all_y(in, &p, dx);
     clock_t start = clock();
-    signal_t** s = compute_all_loop_y(in, &p, dx, 200);
+    signal_t* s = simple_loop(in, &p, 5000);
+    // signal_t** s = compute_all_loop_y(in, &p, dx, 1000);
     clock_t end = clock();
     printf("Temps d'exec: %.2fs\n", (float)((end - start) / CLOCKS_PER_SEC));
+    write_wav("test.wav", s);
     // signal_t* s = compute_y(in, &p);
     // int n = (int)((p.x_l - p.x_p) / dx) + 1;
     int n = (int)(p.l / dx) + 1;
     // write_data("out.txt", s);
     // write_vars(in->size, dt, &p);
-    write_multiple_data("out_mult.bin", s, n, dx);
+    // write_multiple_data("out_mult.bin", s, n, dx);
+    // write_wav("test.wav", s[(int)(n/10)]);
 
-    for (int i = 0; i < n; i++) {
-        free_signal(s[i]);
-    }
-    // free_signal(s);
-    free(s);
+    // for (int i = 0; i < n; i++) {
+    //     free_signal(s[i]);
+    // }
+    free_signal(s);
+    // free(s);
     free_signal(in);
     // free_signal(out);
     fftwf_cleanup();

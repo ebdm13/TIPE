@@ -1,3 +1,5 @@
+import sys
+
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.io import wavfile
@@ -26,7 +28,9 @@ def afficher_sonogramme(fichier_wav):
 
     # Affichage
     plt.figure(figsize=(10, 5))
-    plt.pcolormesh(temps, frequences, 10 * np.log10(Sxx), shading="gouraud")
+    plt.pcolormesh(
+        temps, frequences, 10 * np.log10(Sxx), shading="gouraud", cmap="viridis"
+    )
 
     plt.ylabel("Fréquence (Hz)")
     plt.xlabel("Temps (s)")
@@ -36,4 +40,4 @@ def afficher_sonogramme(fichier_wav):
     plt.show()
 
 
-afficher_sonogramme("../samples/sol.wav")
+afficher_sonogramme(sys.argv[1])
