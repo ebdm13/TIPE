@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <complex.h>
 #include <fftw3.h>
+#include <stdlib.h>
 #include <string.h>
 
 dl_t* empty_delayline (int size){
@@ -179,6 +180,35 @@ signal_t* fft_convolve(signal_t* s1, signal_t* s2){
     fftwf_free(f2);
     fftwf_free(F1);
     fftwf_free(F2);
+
+    return res;
+}
+
+signal_t* join(signal_t** s_tab, float* t_tab, int n){
+    for (int i = 0; i < n-1; i++) {
+        assert(s_tab[i] != NULL);
+        assert(s_tab[i]->samplerate == s_tab[i+1]->samplerate);
+    }
+
+    int sr = s_tab[0]->samplerate;
+    int size = 0;
+    for (int i = 0; i < n; i++) {
+        int s_size = s_tab[i]->size + (int)(sr*t_tab[i]);
+        if (s_size > size){
+           size = s_size;
+        }
+    }
+
+    signal_t* res = empty_signal(size, sr);
+
+    for (int i = 0; i < size; i++) {
+        for(int j = 0; j < n; j++){
+            int k = sr * t_tab[j];
+            if (k <= i && i < k + s_tab[j]->size){
+                res->content[i] += s_tab[j]->content[i-k];
+            }
+        }
+    }
 
     return res;
 }

@@ -48,8 +48,16 @@ void write_wav(char* filename, signal_t* s);
 // Warning: only work with mono.
 signal_t* read_wav(const char* filename);
 
+// Do the convolution between s1 and s2
 signal_t* convolve(signal_t* s1, signal_t* s2);
 
+// normalise s
 void normalise(signal_t* s);
 
+/*join the signals of s_tab so that s_tab[i] begin at time t_tab[i]
+ * and n is the size of s_tab and t_tab
+ */
+signal_t* join(signal_t** s_tab, float* t_tab, int n);
+
+// Do the convolution between s1 and s2 using fft
 signal_t* fft_convolve(signal_t* s1, signal_t* s2);

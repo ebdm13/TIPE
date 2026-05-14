@@ -9,3 +9,6 @@ test_conv:
 
 main:
 	gcc utils.c main.c -o prog -lm -lsndfile -lfftw3f -g -O3 -march=native -ffast-math
+
+guitare:
+	gcc utils.c guitare.c -o guitare -lm -lsndfile -lfftw3f -O3 -march=native -ffast-math
