@@ -59,5 +59,8 @@ void normalise(signal_t* s);
  */
 signal_t* join(signal_t** s_tab, float* t_tab, int n);
 
+// Derive s
+void derive(signal_t* s);
+
 // Do the convolution between s1 and s2 using fft
 signal_t* fft_convolve(signal_t* s1, signal_t* s2);

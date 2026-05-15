@@ -212,3 +212,11 @@ signal_t* join(signal_t** s_tab, float* t_tab, int n){
 
     return res;
 }
+
+void derive(signal_t* s){
+    assert(s->size >= 2);
+    for (int i = 0; i < s->size - 1; i++) {
+        s->content[i] = s->samplerate * (s->content[i+1] - s->content[i]);
+    }
+    s->content[s->size - 1] = s->content[s->size - 2];
+}

@@ -298,9 +298,9 @@ int main(){
 
     clock_t start = clock();
     // signal_t* s = simple_loop(in, &p, 5000);
-    morceau_1(preset_3);
+    morceau_1(preset_2);
     signal_t* in = triangle(6, 1, 0.001, 0.005, 0, 44800);
-    signal_t* s = preset_3(in, 440.0);
+    signal_t* s = preset_2(in, 440.0);
     clock_t end = clock();
     printf("Temps d'exec: %.2fs\n", (float)((end - start) / CLOCKS_PER_SEC));
     write_wav("test.wav", s);

@@ -278,6 +278,11 @@ signal_t* simple_loop_opt(signal_t* exitation, sp_t* string_param, w_var* v, loo
     float dt = 1 / (float)(exitation->samplerate);
     float c = sqrt(p->t / p->mu);
 
+    // précalcule des exponentielles
+    complex float* exp_g = malloc(sizeof(complex float) * (n/2 + 1));
+    complex float* exp_d = malloc(sizeof(complex float) * (n/2 + 1));
+    complex float* exp_l = malloc(sizeof(complex float) * (n/2 + 1));
+
     // Initialisation
     for (int i = 0; i < n/2 + 1; i++) {
         // float w = 2.0 * M_PI * i / (n * dt);
@@ -293,12 +298,13 @@ signal_t* simple_loop_opt(signal_t* exitation, sp_t* string_param, w_var* v, loo
             // float w = 2.0 * M_PI * i / (n * dt);
             // complex float k = w/c;
             complex float k = v->k_s[i];
-            ctx->temp_res[i] += ctx->y_g[i] * cexp(-I*p->x_l * k) + ctx->y_d[i] * cexp(-I * (p->l - p->x_l) * k);
+            ctx->temp_res[i] += ctx->y_g[i] * exp_g[i] + ctx->y_d[i] * exp_d[i];
             complex float temp = ctx->y_d[i];
-            ctx->y_d[i] = -ctx->y_g[i] * cexp(-I*p->l*k);
-            ctx->y_g[i] = -temp * cexp(-I*p->l*k);
+            ctx->y_d[i] = -ctx->y_g[i] * exp_l[i];
+            ctx->y_g[i] = -temp * exp_l[i];
         }
     }
+
     fftwf_execute(ctx->plan);
     for (int i = 0; i < n; i++) {
         ctx->s[i] = ctx->s[i] / (float)(n);
@@ -306,6 +312,9 @@ signal_t* simple_loop_opt(signal_t* exitation, sp_t* string_param, w_var* v, loo
 
     signal_t* y = create_from(n, exitation->samplerate, ctx->s);
 
+    free(exp_g);
+    free(exp_d);
+    free(exp_l);
 
     return y;
 }
