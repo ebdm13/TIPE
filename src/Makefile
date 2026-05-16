@@ -7,8 +7,8 @@ ks:
 test_conv:
 	gcc utils.c test_convolve.c -o test_conv -lm -lsndfile -lfftw3f -g
 
-main:
-	gcc utils.c main.c -o prog -lm -lsndfile -lfftw3f -g -O3 -march=native -ffast-math
+simulation:
+	gcc utils.c simulation.c -o simu -lm -lsndfile -lfftw3f -g -O3 -march=native -ffast-math
 
 guitare:
 	gcc utils.c guitare.c -o guitare -lm -lsndfile -lfftw3f -O3 -march=native -ffast-math

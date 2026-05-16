@@ -64,6 +64,37 @@ signal_t* triangle(float d, float y_max, float t_min, float t_max, float sustain
     return s;
 }
 
+signal_t* demi_gaussian(float d, float y_max, float t_min, float t_max, int samplerate){
+    float dt = 1.0 / (float)(samplerate);
+    int n = d * samplerate;
+    signal_t* s = empty_signal(n, samplerate);
+    float sigma = sqrt(-(t_min - t_max) * (t_min - t_max) / (2 * log(0.0001/y_max)));
+    for (int i = 0; i < n; i++) {
+        float t = i * dt;
+        if (t <= t_max){
+            s->content[i] = y_max * exp(-(t-t_max)*(t-t_max) / (2 * sigma * sigma));
+        } else {
+            s->content[i] = 0;
+        }
+    }
+    return s;
+}
+
+signal_t* demi_sin(float d, float y_max, float t_min, float t_max, int samplerate){
+    float dt = 1.0 / (float)(samplerate);
+    int n = d * samplerate;
+    signal_t* s = empty_signal(n, samplerate);
+    for (int i = 0; i < n; i++) {
+        float t = i * dt;
+        if (t_min <= t && t <= t_max){
+            s->content[i] = y_max * sin((t - t_min) / (t_max - t_min) * M_PI / 2);
+        } else {
+            s->content[i] = 0;
+        }
+    }
+    return s;
+}
+
 w_var* compute_wave_num(int n, float dt, sp_t* string_param){
     w_var* v = malloc(sizeof(w_var));
     v->k_d = malloc((n/2+1) * sizeof(float complex));
@@ -223,20 +254,29 @@ signal_t* preset_1(signal_t* input, float f){
 signal_t* preset_2(signal_t* input, float f){
     float l = 0.63;
     float t = 4 * 0.001 * l * l * f * f;
-    sp_t p = {l*0.32, l*0.63, 0.001, l, t, 3,0.027, 1}; // C4
+    sp_t p = {l*0.32, l*0.63, 0.001, l, t, 3,0.027, 100}; // C4
     return simple_loop(input, &p, 5000);
 }
 
 signal_t* preset_3(signal_t* input, float f){
-    float l = 0.63;
+    float l = 0.65;
     float t = 4 * 0.001 * l * l * f * f;
-    sp_t p = {l*0.32, l*0.63, 0.001, l, t, 2,0.00001, 1}; // C4
-    return simple_loop(input, &p, 5000);
+
+    sp_t p = {0.4, 0.2, 0.001, l, t, 2,0.009, 1}; // C4
+    return simple_loop(input, &p, 1000);
+}
+
+signal_t* preset_4(signal_t* input, float f){
+    float l = 0.65;
+    float t = 4 * 0.001 * l * l * f * f;
+
+    sp_t p = {0.4, 0.2, 0.001, l, t, 1.1,0.009, 1}; // C4
+    return simple_loop(input, &p, 2000);
 }
 
 void morceau_1(preset_t preset){
 
-    signal_t* in = triangle(8, 1, 0.001, 0.005, 0, 44800);
+    signal_t* in = triangle(2.5, 1, 0.001, 0.005, 0, 44100);
     int tempo = 136;
     float d = 60.0 / tempo;
 
@@ -263,6 +303,7 @@ void morceau_1(preset_t preset){
         do1, do1, sol, sol, la, la, sol, sol, fa, fa, mi ,mi, re, re, do1,
         do2, sol2, mi, do1, fa, do1, mi, do1, re, si2, do1, la2, fa2, sol2, do2
     };
+
     signal_t* res = join(s_tab, t_tab, 30);
     write_wav("morceau.wav", res);
 
@@ -298,11 +339,12 @@ int main(){
 
     clock_t start = clock();
     // signal_t* s = simple_loop(in, &p, 5000);
-    morceau_1(preset_2);
-    signal_t* in = triangle(6, 1, 0.001, 0.005, 0, 44800);
-    signal_t* s = preset_2(in, 440.0);
+    morceau_1(preset_4);
+    signal_t* in = triangle(4, 0.4, 0.001, 0.005, 0, 44100);
+    write_data("triangle.bin", in);
+    signal_t* s = preset_4(in, 246.94);
     clock_t end = clock();
-    printf("Temps d'exec: %.2fs\n", (float)((end - start) / CLOCKS_PER_SEC));
+    printf("Temps d'exec: %.5fs\n", (float)(end - start) / CLOCKS_PER_SEC);
     write_wav("test.wav", s);
 
     free_signal(s);

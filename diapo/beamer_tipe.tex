@@ -407,8 +407,8 @@ Avec les conditions initiales et limites, on obtient:
               $f_0 = 440\text{Hz}$
               $\gamma = 0.9999$
               $f_e = 44100\text{Hz}$
-              $x_0 = \frac L2$
-              $y_0 = 30\text{cm}$
+              $x_0 = \frac L2$ \\
+              % $y_0 = 30\text{cm}$
               $\text{fps} = 60$
            \end{column}
            \end{columns}
@@ -516,14 +516,14 @@ Avec les conditions initiales et limites, on obtient:
         \item $\mathcal{F}(f+\lambda g) = \mathcal{F}(f) + \lambda\mathcal{F}(g)$
         \item $\mathcal{F}(\frac{\partial f}{\partial x}) = i\xi\mathcal{F}(f)$
         \item $\mathcal{F}(f*g) = \mathcal{F}(f)\cdot\mathcal{F}(g)$
-        \item $\mathcal{F}(x \mapsto f(x-a)) = \mathcal{F}(f)e^{-ia\xi}$
-        \item \begin{equation*}
-        \mathcal{F}^{-1} \left( \frac{1}{\xi + a +ib} \right)=\begin{cases}
-         i\,e^{-i(a+ib)x}\,u(x), & b<0\\[6pt]
-         -i\,e^{-i(a+ib)x}\,u(-x), & b>0\\[6pt]
-         i\,e^{-iax}\,\dfrac{u(x)-u(-x)}{2}=ie^{-iax}\frac{sgn(x)}{2}, & b=0
-        \end{cases}
-        \end{equation*}
+        % \item $\mathcal{F}(x \mapsto f(x-a)) = \mathcal{F}(f)e^{-ia\xi}$
+        % \item \begin{equation*}
+        % \mathcal{F}^{-1} \left( \frac{1}{\xi + a +ib} \right)=\begin{cases}
+        %  i\,e^{-i(a+ib)x}\,u(x), & b<0\\[6pt]
+        %  -i\,e^{-i(a+ib)x}\,u(-x), & b>0\\[6pt]
+        %  i\,e^{-iax}\,\dfrac{u(x)-u(-x)}{2}=ie^{-iax}\frac{sgn(x)}{2}, & b=0
+        % \end{cases}
+        % \end{equation*}
         \end{itemize}
         \end{frame}
         \begin{frame}
@@ -532,7 +532,7 @@ Avec les conditions initiales et limites, on obtient:
         {\Large
         \begin{cases}
             \dfrac{\partial^2y}{\partial  t^2}+2\sigma_0\dfrac{\partial y}{\partial t} - 2\sigma_1 \dfrac{\partial^3y}{\partial t \partial x^2} - c^2\dfrac{\partial ^2y}{\partial x^2} + \kappa^2\dfrac{\partial ^4y}{\partial x^4} = \dfrac 1\mu f \\[1em]
-            \kappa = c\sqrt{\dfrac{EI}{T}}\\[1em]
+            % \kappa = c\sqrt{\dfrac{EI}{T}}\\[1em]
             \forall t < 0, \forall x \in \mathbb{R}, y(x,t) = \dfrac{\partial y}{\partial t}(x,t) = 0 \\[1em]
             f(x,t) = \delta(x-x_p)\varphi(t)
         \end{cases}
@@ -621,51 +621,11 @@ Avec les conditions initiales et limites, on obtient:
         \end{figure}
         \end{frame}
         \begin{frame}
-        \frametitle{Simulation}
-        \begin{figure}[H]
+            \frametitle{Fin}
             \centering
-            \resizebox{1\linewidth}{!}{\input{Images/simu1.pgf}}
-        \end{figure}
-        \end{frame}
-
-        \begin{frame}
-                \frametitle{Simulation}
-                \begin{figure}[H]
-                    \centering
-                    \resizebox{1\linewidth}{!}{\input{Images/simu2.pgf}}
-                \end{figure}
-        \end{frame}
-
-        \begin{frame}
-                \frametitle{Simulation}
-                \begin{figure}[H]
-                    \centering
-                    \resizebox{1\linewidth}{!}{\input{Images/simu3.pgf}}
-                \end{figure}
-        \end{frame}
-
-        \begin{frame}
-                \frametitle{Simulation}
-                \begin{figure}[H]
-                    \centering
-                    \resizebox{1\linewidth}{!}{\input{Images/simu4.pgf}}
-                \end{figure}
-        \end{frame}
-
-        \begin{frame}
-                \frametitle{Simulation}
-                \begin{figure}[H]
-                    \centering
-                    \resizebox{1\linewidth}{!}{\input{Images/simu5.pgf}}
-                \end{figure}
-        \end{frame}
-
-        \begin{frame}
-                \frametitle{Simulation}
-                \begin{figure}[H]
-                    \centering
-                    \resizebox{1\linewidth}{!}{\input{Images/simu6.pgf}}
-                \end{figure}
+            \Large{Quelques sons générés:}\\
+            \vfill
+            \qrcode[height=4cm]{https://1drv.ms/f/c/fa04c6a1173ba5a0/IgBmTNnZROv-R5DGZETEzBP5AatK9oSq6VyNq7yhePAsdf8?e=IaSlzs}
         \end{frame}
 
 
