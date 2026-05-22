@@ -314,7 +314,7 @@ signal_t** compute_all_loop_y(signal_t* exitation, sp_t* string_param, float dx,
 int main(){
     // sp_t p = {0.4, 1, 0.03, 1.23, 776.6, 5,0.000075, 0.58}; // C2
     // sp_t p = {0.4, 1, 0.001, 0.63, 96.81, 1.1,0.00027, 1.25}; // C4
-    sp_t p = {0.2, 0.3, 0.001, 0.63, 96.81, 1.1,0.009, 1}; // C4
+    sp_t p = {0.2, 0.3, 0.001, 0.65, 103.06, 1.1,0.009, 1}; // C4
     float c = sqrtf(p.t / p.mu);
     assert(p.b2 * c * c != 2 * p.k * p.k * p.b1);
     printf("f_0 = %.2fHz\n", c / (2*p.l));

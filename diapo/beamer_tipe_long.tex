@@ -1,0 +1,835 @@
+% \documentclass[compress]{beamer} %en animé
+\documentclass{beamer} %en animé
+%\documentclass[trans]{beamer} %en superposé
+
+%%%%%%%%%%%%%% LES PACKAGES
+\input{les_packages_pour_beamer.tex}
+%%%%%%%%%%%%%% THEME BEAMER
+%votre nom court qui apparaîtra dans l'en tête
+\newcommand{\initiales}{Elie Bellot des Minières}
+\input{les_param_beamer_tipe}
+
+
+%%%%%%%%%%%%%% MA PALETTE DE COULEURS
+\input{la_palette.tex}
+\definecolor{hellseahorse}{RGB}{204, 204, 255}
+\definecolor{seahorse}{RGB}{204,180, 255}
+\definecolor{darkseahorse}{RGB}{83, 74, 196}
+
+%symboles pratiques
+\newcommand{\flch}{\item[$\rightarrow$]}
+\newcommand{\dc}{{\usebeamercolor[fg]{structure}$\hookrightarrow$}}
+\newcommand{\ok}{\textcolor{vert}{\checkmark}}
+\newcommand{\point}{{\usebeamercolor[fg]{structure}$\bullet\enskip$}}
+\newcommand{\Point}{{\usebeamercolor[fg]{structure}$\bullet\enskip$}}
+
+
+%styles
+\newcommand{\couleur}[1]{{\usebeamercolor[fg]{structure}#1}}
+\newcommand{\important}[1]{\couleur{\textbf{#1}}}
+\newcommand{\remarque}[1]{\textit{\textrm{#1}}}
+
+%pour le template
+\newcommand{\lin}[1]{\mintinline{latex}{#1}}
+
+%% Matplotlib used the following preamble
+  \def\mathdefault#1{#1}
+  \everymath=\expandafter{\the\everymath\displaystyle}
+  \IfFileExists{scrextend.sty}{
+    \usepackage[fontsize=10.000000pt]{scrextend}
+  }{
+    \renewcommand{\normalsize}{\fontsize{10.000000}{12.000000}\selectfont}
+    \normalsize
+  }
+
+  \ifdefined\pdftexversion\else  % non-pdftex case.
+    \usepackage{fontspec}
+    \setmainfont{DejaVuSerif.ttf}[Path=\detokenize{C:/Users/elieb/AppData/Local/Programs/Python/Python313/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/}]
+    \setsansfont{DejaVuSans.ttf}[Path=\detokenize{C:/Users/elieb/AppData/Local/Programs/Python/Python313/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/}]
+    \setmonofont{DejaVuSansMono.ttf}[Path=\detokenize{C:/Users/elieb/AppData/Local/Programs/Python/Python313/Lib/site-packages/matplotlib/mpl-data/fonts/ttf/}]
+  \fi
+  \makeatletter\@ifpackageloaded{underscore}{}{\usepackage[strings]{underscore}}\makeatother
+
+\usefonttheme[onlymath]{serif}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% A COMPLETER
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%entre crochet le titre court pour l'en tête puis le vrai titre
+\title[Synthèse par guide d'onde]{
+Synthèse du son d'une guitare par guide d'onde numérique\\
+{\large}
+}
+
+\author{
+\large
+Présentation de \important{Elie Bellot des Minières}\\[0.2cm]
+\footnotesize
+travail réalisé en \couleur{monôme}\\[0.4cm]
+\vspace*{-1.2cm}
+}
+
+%entre crochet la short date pour l'en-tête
+\date[Mars 2026]{}
+
+\institute{}
+
+
+%------------------------------------------------
+\begin{frame}[plain]
+\titlepage
+\addtocounter{framenumber}{-1}
+\end{frame}
+
+
+\begin{frame}[fragile]
+	\frametitle{La synthèse par guide d'onde ?}
+	\begin{columns}
+
+	\begin{column}{0.4\textwidth}
+        \begin{figure}[H]
+            \includegraphics[width=50mm]{Images/KS.png}
+        \end{figure}
+    \end{column}
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \begin{column}{0.6\textwidth}
+    \begin{tikzpicture}[
+    >=triangle 60, draw=\caxe,
+    roundnode/.style={circle, draw, fill=white, semithick, minimum size=5mm, inner sep=0pt},
+    squarednode/.style={rectangle, draw, fill=white, semithick, minimum size=5mm, rounded corners=0.1pt},
+    trianglenode/.style={isosceles triangle, draw, semithick, minimum height=2mm,inner sep=0pt, shape border rotate=180},
+    ]
+
+    \node[squarednode, minimum width=4cm] (delay) {ligne de delai de taille N};
+    \node[roundnode, text=\caxe] (plus) at (0, -1) {+};
+    \node[squarednode] (onedelay) at (1.5, -1.8) {$z^{-1}$};
+    \node[trianglenode] (gain1) at (0.7, -1) {};
+    \node[trianglenode] (gain2) at (0.7, -1.8) {};
+    \node[above= 0.02 of gain1, font=\tiny] {1/2};
+    \node[above= 0.02 of gain2, font=\tiny] {1/2};
+    \node[font=\small] at (-2.7, 0.5) {$y(n)$};
+    \node[font=\small] at (3, 0.5) {$y(n-N)$};
+
+    \draw[->, semithick] (-2.7, 0) -- (delay.west);
+    \draw[-, semithick] (delay.east) -- (2.6, 0) -- (2.6, -1.8);
+    \draw[->, semithick] (2.6, -1.8) -- (onedelay.east);
+    \draw[-, semithick] (2.6, -1) -- (gain1.east);
+    \draw[->, semithick] (gain1.west) -- (plus.east);
+    \draw[-, semithick] (onedelay.west) -- (gain2.east);
+    \draw[-, semithick] (gain2.west) -- (0, -1.8);
+    \draw[->, semithick] (0, -1.8) -- (plus.south);
+    \draw[-, semithick] (plus.west) -- (-2.7, -1) -- (-2.7, 0);
+    \end{tikzpicture}
+    \begin{minted}[fontsize=\tiny]{c}
+    signal_t* karplus_strong(float f_0, float duree, int samplerate){
+        int size = samplerate / f_0;
+        int nb_samples = duree * samplerate;
+        dl_t* dl = empty_delayline(size);
+        for (int i = 0; i < size; i++) {
+            push(dl, 2 * ((float)(rand()) / RAND_MAX) - 1);
+        }
+        signal_t* s = empty_signal(nb_samples, samplerate);
+        float prev = dl->content[dl->ptr];
+        float current = prev;
+
+        for (int i = 0; i < nb_samples; i++) {
+            float res = (prev + current)/2;
+            prev = current;
+            current = push(dl, res);
+            s->content[i] = res;
+        }
+        free_delayline(dl);
+        return s;
+    }
+    \end{minted}
+
+    \end{column}
+
+    \end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Une première modélisation}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[scale=1]
+    \draw[->] (0,0) -- (4,0) node[below] {$x$};
+    \draw[->] (0,0) node[left] {0} -- (0,4) node[left] {$y$};
+
+    \draw (0,0.5) parabola (4, 3);
+
+    \draw[dashed] (0, 0.8) -- (2, 0.8);
+    \draw[dashed] (1.4, 0) -- (1.4, 1.4);
+
+    \draw[dashed] (0, 2) -- (4, 2);
+    \draw[dashed] (3.11, 0) -- (3.11, 3);
+
+    \draw[thick, ->] (1.4, 0.8) -- (0.5, 0.4);
+    \draw[dashed] (1.4, 0.8) -- (2.2, 1.15);
+    \draw[thick, ->] (3.11, 2) -- (3.81, 2.65);
+
+    \draw[->] (1.8,0.8) arc (0:3.2:3cm);
+    \draw[->] (3.7, 2) arc (0:10:3cm);
+
+    \node at (1, 0.4) {$\vec{T}_1$};
+    \node at (4, 2.5) {$\vec{T}_2$};
+
+    \node[font=\scriptsize] at (4.5, 2.2) {$\alpha (x+dx, t)$};
+    \node[font=\scriptsize] at (2.3, 0.9) {$\alpha (x, t)$};
+
+    \node at (1.4, -0.2) {$x$};
+    \node[font=\scriptsize] at (3.11, -0.2) {$x+dx$};
+    \node at (-0.2, 0.8) {$y$};
+    \node[font=\scriptsize] at (-0.5, 2) {$y+dy$};
+\end{tikzpicture}
+\end{column}
+\hfill
+\begin{column}{0.5\textwidth}
+    Corde de masse linéique $\mu$ soumis à une force de tension uniforme $T$ en supposant de petites
+    déformations.
+    \begin{equation*}
+        \frac{\partial^2 y}{\partial x^2} = \frac1{c^2} \frac{\partial^2 y}{\partial t^2} \text{ avec } c = \sqrt{\frac T\mu}
+    \end{equation*}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Corde pincée}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{tikzpicture}[scale=1]
+    \draw[->] (0,0) -- (5.5,0) node[below] {$x$};
+    \draw[->] (0,0) node[left] {0} -- (0,3) node[left] {$y$};
+
+    \draw (0, 0) -- (1.6, 2) -- (5, 0) node[below] {$L$};
+    \draw[dashed] (1.6, 0) node[below] {$x_0$} -- (1.6, 2);
+    \draw[dashed] (0, 2) node[left] {$y_0$} -- (1.6, 2);
+\end{tikzpicture}
+\end{column}
+\hfill
+\begin{column}{0.5\textwidth}
+Conditions initiales:
+\begin{align*}
+	\forall x\in[0, L], & y(x, 0) = s_0(x) \\
+	                    & \frac{\partial y}{\partial t}(x, 0) = v_0(x)
+\end{align*}
+Conditions limites:
+\begin{equation*}
+    \forall t\in \mathbb{R}^+, y(0, t) = y(L, t) = 0
+\end{equation*}
+\end{column}
+\end{columns}
+\vfill
+\vfill
+\begin{equation*}
+      \forall x\in[0, L], s_0(x) = \begin{cases}
+      \frac{y_0}{x_0}x & \text{si } x \le x_0 \\
+      \frac{y_0}{L-x_0}(L-x) & \text{sinon }
+      \end{cases} \text{ et } v_0(x) = 0
+\end{equation*}
+\end{frame}
+\begin{frame}
+\frametitle{Résolution}
+\begin{equation*}
+    \boxed{y(x, t) = f(x+ct) + g(x-ct)}
+\end{equation*}
+Avec les conditions initiales et limites, on obtient:
+\begin{itemize}
+	\item $g(x) = -f(-x)$
+	\item $t \mapsto y(x_0, t)$ est de période $T_0 = \frac{2L}c$
+	\item $$f(x) = \frac {s_0(x)}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)$$
+	\item \begin{equation*}
+            \begin{cases}
+                f(x) = \frac{s_0(x)}2 + f(0) \\
+                g(x) = -f(-x) = \frac{s_0(x)}2 - f(0)
+             \end{cases}
+       \end{equation*}
+\end{itemize}
+\end{frame}
+\begin{frame}
+    \frametitle{Discrétisation}
+    On pose:
+    \begin{equation*}
+        \boxed{x \approx m\Delta x, t \approx n\Delta t \text{ , } c = \frac {\Delta x}{\Delta t} \text{ et } N = \lceil \frac{L}{\Delta x} \rceil}
+    \end{equation*}
+    On a donc:
+    $f(x+ct) \approx f(m\Delta x + c n \Delta t) = f(\Delta x (m+n))$
+    $g(x-ct) \approx f(m\Delta x - c n \Delta t) = f(\Delta x (m-n))$
+
+    On définie:
+    \begin{equation*}
+       \begin{cases}
+            y_g(m, n) = f(\Delta x (m+n)) \\
+            y_d(m, n) = f(\Delta x (m-n))
+        \end{cases}
+    \end{equation*}
+
+    On obtient donc les formules de récurrences:
+    \begin{equation*}
+        \boxed{
+        \begin{cases}
+            y_g(m, n+1) = y_g(m+1, n) \\
+            y_d(m, n+1) = y_d(m-1, n)
+         \end{cases}}
+    \end{equation*}
+
+    et les conditions aux limites:
+    $y_g(N, n) = -y_d(N,n)$ et $y_d(0, n) = -y_g(0, n)$
+    \end{frame}
+    \begin{frame}
+    \frametitle{Retour au guide d'onde}
+
+    \resizebox{\textwidth}{!}{
+    \begin{tikzpicture}[
+    >=triangle 60, draw=\caxe,
+    every path/.style={semithick},
+    roundnode/.style={circle, draw, fill=white, semithick, minimum size=5mm, inner sep=0pt},
+    squarednode/.style={rectangle, draw, fill=white, semithick, minimum size=5mm, rounded corners=0.1pt},
+    trianglenode/.style={isosceles triangle, draw, semithick, minimum height=2mm,inner sep=0pt, shape border rotate=180},
+    ]
+
+    \node[squarednode, minimum width=4cm] (delay1) {ligne de delai de taille $N$};
+    \node[squarednode, minimum width=4cm] (delay2) at (0, -2) {ligne de delai de taille $N$};
+    \node[roundnode, text=\caxe] (plus) at (-0.5, -1) {+};
+    \node[trianglenode, shape border rotate=-90] (gain1) at (2.8, -1) {};
+    \node[trianglenode, shape border rotate=90] (gain2) at (-2.8, -1) {};
+
+    \draw[-] (delay1.east) -- (2.8, 0) -- (gain1.north);
+    \draw[->] (2.8, -1.14) -- (2.8, -2) -- (delay2.east);
+    \draw[-] (delay2.west) -- (-2.8, -2) -- (gain2.south);
+    \draw[->] (-2.8, -0.88) -- (-2.8, 0) -- (delay1.west);
+    \draw[->] (-0.5, -0.3) -- (plus.north);
+    \draw[->] (-0.5, -1.7) -- (plus.south);
+    \draw[->] (plus.east) -- (0.4, -1);
+
+    \node[font=\small] at (1.1, -1) {$y(m_0, n)$};
+    \node[font=\small] at (0.4, -0.5) {$y_d(m_0, n)$};
+    \node[font=\small] at (0.4, -1.5) {$y_g(m_0, n)$};
+    \node[font=\scriptsize] at (3.1, -1) {-1};
+    \node[font=\scriptsize] at (-2.5, -1) {-1};
+    \node[font=\small] at (-2.8, 0.4) {$y_d(0, n)$};
+    \node[font=\small] at (-2.8, -2.4) {$y_g(0, n)$};
+    \node[font=\small] at (2.9, -2.4) {$y_g(N, n)$};
+    \node[font=\small] at (2.9, 0.4) {$y_d(N, n)$};
+
+
+    \end{tikzpicture}
+    }
+    \begin{equation*}
+                \boxed{
+                \begin{cases}
+                    y_g(m, n+1) = y_g(m+1, n) \\
+                    y_d(m, n+1) = y_d(m-1, n)
+                 \end{cases}}
+        \end{equation*}
+        \begin{equation*}
+            y_g(N, n) = -y_d(N,n) \text{ et } y_d(0, n) = -y_g(0, n)
+        \end{equation*}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Introduire de l'amortissement}
+        \begin{equation*}
+            c^2\frac{\partial^2y}{\partial x^2}(x,t) = \frac{\partial^2y}{\partial t^2}(x,t) + 2\lambda\frac{\partial y}{\partial t}
+        \end{equation*}
+        \begin{equation*}
+            y(x,t) = e^{x\frac{\lambda}c}f(ct+x) + e^{-x\frac{\lambda}c}g(ct-x)
+        \end{equation*}
+        On pose:
+            \begin{equation*}
+                \begin{cases}
+                    y_g(m, n) = e^{m \Delta t \lambda}f(\Delta x (n+m)) \\
+                    y_d(m, n) = e^{-m \Delta t \lambda}f(\Delta x (n-m))
+                \end{cases}
+            \end{equation*}
+
+            On note: $\gamma = e^{-\Delta t \lambda}$
+            On obtient donc les formules de récurrences:
+            \begin{equation*}
+                \begin{cases}
+                    y_g(m, n+1) = \gamma y_g(m+1, n) \\
+                    y_d(m, n+1) = \gamma y_d(m-1, n)
+                 \end{cases}
+            \end{equation*}
+            \begin{equation*}
+                y(m, n) = y_d(m, n) + y_g(m, n)
+            \end{equation*}
+    \end{frame}
+    \begin{frame}
+    \resizebox{\textwidth}{!}{
+    \begin{tikzpicture}[
+        >=triangle 60, draw=\caxe,
+        every path/.style={semithick},
+        roundnode/.style={circle, draw, fill=white, semithick, minimum size=5mm, inner sep=0pt},
+        squarednode/.style={rectangle, draw, fill=white, semithick, minimum size=5mm, rounded corners=0.1pt},
+        trianglenode/.style={isosceles triangle, draw, semithick, minimum height=3mm,inner sep=0pt, shape border rotate=180},
+        ]
+
+        \node[squarednode, minimum width=4cm] (delay1) {ligne de delai de taille $N$};
+        \node[squarednode, minimum width=4cm] (delay2) at (0, -3) {ligne de delai de taille $N$};
+        \node[roundnode, text=\caxe] (plus) at (-0.5, -1.5) {+};
+
+        \node[trianglenode, shape border rotate=-90] (gain1) at (2.8, -1.5) {};
+        \node[trianglenode, shape border rotate=90] (gain2) at (-2.8, -1.5) {};
+        \node[trianglenode, shape border rotate=-90] (gain3) at (-0.5, -0.6) {};
+        \node[trianglenode, shape border rotate=90] (gain4) at (-0.5, -2.4) {};
+
+        \draw[-] (delay1.east) -- (2.8, 0) -- (gain1.north);
+        \draw[->] (2.8, -1.7) -- (2.8, -3) -- (delay2.east);
+
+        \draw[-] (delay2.west) -- (-2.8, -3) -- (gain2.south);
+        \draw[->] (-2.8, -1.3) -- (-2.8, 0) -- (delay1.west);
+
+        \draw[-] (-0.5, -0.3) -- (gain3.north);
+        \draw[->] (-0.5, -0.8) -- (plus.north);
+        \draw[-] (-0.5, -2.7) -- (gain4.south);
+        \draw[->] (-0.5, -2.2) -- (plus.south);
+        \draw[->] (plus.east) -- (0.4, -1.5);
+
+        \node[font=\small] at (1.1, -1.5) {$y(m_0, n)$};
+        \node[font=\small] at (0.4, -0.8) {$y_d(m_0, n)$};
+        \node[font=\small] at (0.4, -2.2) {$y_g(m_0, n)$};
+
+        \node[font=\scriptsize] at (3.4, -1.5) {$-\gamma^N$};
+        \node[font=\scriptsize] at (-2.2, -1.5) {$-\gamma^N$};
+        \node[font=\scriptsize] at (-1, -0.7) {$\gamma^{m_0}$};
+        \node[font=\scriptsize] at (-1, -2.3) {$\gamma^{m_0}$};
+
+        \node[font=\small] at (-2.8, 0.4) {$y_d(0, n)$};
+        \node[font=\small] at (-2.8, -3.4) {$y_g(0, n)$};
+        \node[font=\small] at (2.9, -3.4) {$y_g(N, n)$};
+        \node[font=\small] at (2.9, 0.4) {$y_d(N, n)$};
+
+    \end{tikzpicture}
+    }
+    \begin{equation*}
+        \begin{cases}
+            y_g(m, n+1) = \gamma y_g(m+1, n) \\
+            y_d(m, n+1) = \gamma y_d(m-1, n)
+            \end{cases}
+    \end{equation*}
+    \end{frame}
+    \begin{frame}
+           \frametitle{Simulation}
+           \begin{columns}
+              \begin{column}{0.75\textwidth}
+              \begin{figure}[H]
+                \centering
+                \resizebox{1\linewidth}{!}{\input{Images/fin_simu.pgf}}
+                \end{figure}
+           \end{column}
+           \begin{column}{0.25\textwidth}
+              $L=65\text{cm}$
+              $\mu = 0.03 \text{kg/m}$
+              $f_0 = 440\text{Hz}$
+              $\gamma = 0.9999$
+              $f_e = 44100\text{Hz}$
+              $x_0 = \frac L2$ \\
+              % $y_0 = 30\text{cm}$
+              $\text{fps} = 60$
+           \end{column}
+           \end{columns}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Filtres}
+        \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+                >=triangle 60, draw=\caxe,
+                every path/.style={semithick},
+                roundnode/.style={circle, draw, fill=white, semithick, minimum size=5mm, inner sep=0pt},
+                squarednode/.style={rectangle, draw, fill=white, semithick, minimum size=5mm, rounded corners=0.1pt},
+                trianglenode/.style={isosceles triangle, draw, semithick, minimum height=3mm,inner sep=0pt, shape border rotate=180},
+                ]
+
+                \node[squarednode, minimum width=4cm] (delay1) {ligne de delai de taille $N$};
+                \node[squarednode, minimum width=4cm] (delay2) at (0, -3) {ligne de delai de taille $N$};
+                \node[roundnode, text=\caxe] (plus) at (-0.5, -1.5) {+};
+
+                \node[trianglenode, shape border rotate=-90] (gain1) at (2.8, -1.5) {};
+                \node[trianglenode, shape border rotate=90] (gain2) at (-2.8, -1.5) {};
+
+                \node[squarednode, font=\tiny] (filter1) at (-0.5, -0.65) {$H_2(\omega)$};
+                \node[squarednode, font=\tiny] (filter2) at (-0.5, -2.35) {$H_2(\omega)$};
+                \node[squarednode, font=\tiny] (filter3) at (2.8, -0.7) {$H_1(\omega)$};
+                \node[squarednode, font=\tiny] (filter4) at (-2.8, -2.3) {$H_1(\omega)$};
+
+                \draw[-] (delay1.east) -- (2.8, 0) -- (filter3.north);
+                \draw[-] (filter3.south) -- (gain1.north);
+                \draw[->] (2.8, -1.7) -- (2.8, -3) -- (delay2.east);
+
+                \draw[-] (delay2.west) -- (-2.8, -3) -- (filter4.south);
+                \draw[-] (filter4.north) -- (gain2.south);
+                \draw[->] (-2.8, -1.3) -- (-2.8, 0) -- (delay1.west);
+
+                \draw[-] (-0.5, -0.3) -- (filter1.north);
+                \draw[->] (filter1.south) -- (plus.north);
+                \draw[-] (-0.5, -2.7) -- (filter2.south);
+                \draw[->] (filter2.north) -- (plus.south);
+                \draw[->] (plus.east) -- (0.4, -1.5);
+
+                \node[font=\small] at (1.1, -1.5) {$y(m_0, n)$};
+
+                \node[font=\small] at (-2.8, 0.4) {$y_d(0, n)$};
+                \node[font=\small] at (-2.8, -3.4) {$y_g(0, n)$};
+                \node[font=\small] at (2.9, -3.4) {$y_g(N, n)$};
+                \node[font=\small] at (2.9, 0.4) {$y_d(N, n)$};
+
+                \node[font=\small] at (3.2, -1.5) {-1};
+                \node[font=\small] at (-2.4, -1.5) {-1};
+
+            \end{tikzpicture}
+            }
+        \end{frame}
+        \begin{frame}
+        \frametitle{Outils mathématiques}
+        Transformée de fourier:
+        \begin{equation*}
+            \mathcal{F}(y)(x,\xi) = \hat{y}(x, \xi) = \int_{-\infty}^{+\infty}{y(x,t)e^{-i\xi t}dt}
+        \end{equation*}
+        $\xi = \omega$ pour une transformée temporelle\\
+        $\xi = k$ pour une transformée spatiale\\
+        Inverse:
+        \begin{equation*}
+            y(x,t) = \frac{1}{2\pi}\int_{-\infty}^{+\infty}{\hat{y}(x,\xi)e^{i\xi t}d\xi}
+        \end{equation*}
+        Convolution
+        \begin{equation*}
+        (f * g)(x) = \int_{-\infty}^{+\infty}{f(t)g(x-t)dt} = \int_{-\infty}^{+\infty}{f(x-t)g(t)dt}
+        \end{equation*}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Deux fonctions utiles}
+        \begin{columns}[t]
+        \begin{column}{0.5\textwidth}
+        \center{Distribution de Dirac: $\delta$}
+        \begin{figure}[H]
+            \includegraphics[width=50mm]{Images/dirac.png}
+        \end{figure}
+        \begin{equation*}
+            \delta * f = f * \delta = f
+        \end{equation*}
+        \end{column}
+        \hfill
+        \vrule width 0.5pt
+        \hfill
+        \begin{column}{0.5\textwidth}
+        \center{Fonction de Heaviside: $u$}
+        \begin{figure}[H]
+            \includegraphics[width=50mm]{Images/heaviside.png}
+        \end{figure}
+        \begin{equation*}
+        u(x) = \begin{cases}
+                 1 &\text{ si } x > 0\\
+                 \frac12 &\text{ si } x = 0\\
+                 0 &\text{ si } x < 0
+               \end{cases}
+        \end{equation*}
+        \end{column}
+        \end{columns}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Quelques proriétées}
+        \begin{itemize}
+        \item $\mathcal{F}(f+\lambda g) = \mathcal{F}(f) + \lambda\mathcal{F}(g)$
+        \item $\mathcal{F}(\frac{\partial f}{\partial x}) = i\xi\mathcal{F}(f)$
+        \item $\mathcal{F}(f*g) = \mathcal{F}(f)\cdot\mathcal{F}(g)$
+        % \item $\mathcal{F}(x \mapsto f(x-a)) = \mathcal{F}(f)e^{-ia\xi}$
+        % \item \begin{equation*}
+        % \mathcal{F}^{-1} \left( \frac{1}{\xi + a +ib} \right)=\begin{cases}
+        %  i\,e^{-i(a+ib)x}\,u(x), & b<0\\[6pt]
+        %  -i\,e^{-i(a+ib)x}\,u(-x), & b>0\\[6pt]
+        %  i\,e^{-iax}\,\dfrac{u(x)-u(-x)}{2}=ie^{-iax}\frac{sgn(x)}{2}, & b=0
+        % \end{cases}
+        % \end{equation*}
+        \end{itemize}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Deuxième modélisation}
+        \[
+        {\Large
+        \begin{cases}
+            \dfrac{\partial^2y}{\partial  t^2}+2\sigma_0\dfrac{\partial y}{\partial t} - 2\sigma_1 \dfrac{\partial^3y}{\partial t \partial x^2} - c^2\dfrac{\partial ^2y}{\partial x^2} + \kappa^2\dfrac{\partial ^4y}{\partial x^4} = \dfrac 1\mu f \\[1em]
+            % \kappa = c\sqrt{\dfrac{EI}{T}}\\[1em]
+            \forall t < 0, \forall x \in \mathbb{R}, y(x,t) = \dfrac{\partial y}{\partial t}(x,t) = 0 \\[1em]
+            f(x,t) = \delta(x-x_p)\varphi(t)
+        \end{cases}
+        }
+        \]
+        \end{frame}
+        \begin{frame}
+            \frametitle{Analyse}
+           \begin{equation*}
+           \dfrac{\partial^2y}{\partial  t^2}+2\sigma_0\dfrac{\partial y}{\partial t} - 2\sigma_1 \dfrac{\partial^3y}{\partial t \partial x^2} - c^2\dfrac{\partial ^2y}{\partial x^2} + \kappa^2\dfrac{\partial ^4y}{\partial x^4} = \dfrac 1\mu f \\[1em]
+           \end{equation*}
+           En passant à la transformée de fourier:
+           \begin{equation*}
+                Y(k, \omega) = H(k, \omega)F(k, \omega)
+           \end{equation*}
+           \begin{equation*}
+                H(k,\omega) = \frac{1}{\mu[-\omega^2 + 2i\omega\sigma_0 + (c^2+2i\omega\sigma_1)k^2 + \kappa^2k^4]}
+           \end{equation*}
+           \vfill
+           \begin{equation*}
+            \Delta(\omega) = c^{4}+4\omega^{2}(\kappa^{2}-\sigma_1^{2})+4i\omega\,(\sigma_1c^{2}-2\kappa^{2}\sigma_0)
+           \end{equation*}
+           On suppose:
+            \begin{equation*}
+                \sigma_1c^2 \neq 2\kappa^2\sigma_0
+            \end{equation*}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Décomposition en élément simple}
+        $H(k, \omega)$ admet 4 pôles: $k_s$, $k_d$, $-k_s$ et -$k_d$.\\
+        Ils sont distincts ssi $k_s \neq k_d$, $k_s \neq 0$ et $k_d \neq 0$\\
+        Une condition suffisante est $\boxed{\sigma_1c^2 \neq 2\kappa^2\sigma_0}$ et $\omega \neq 0$\\
+        \begin{center}
+            \textbf{Si $\bm{\omega \neq 0}$}
+        \end{center}
+        \begin{equation*}
+            H(k,\omega)=\frac{a_s(\omega)}{k-k_s} -\frac{a_s(\omega)}{k+k_s} + \frac{a_d(\omega)}{k-k_d} -\frac{a_d(\omega)}{k+k_d}
+        \end{equation*}
+        avec
+        \begin{equation*}
+            a_s(\omega) = \frac{1}{2\mu\kappa^2(k_s^2(\omega)-k_d^2(\omega))k_s(\omega)} \text{ et } a_d(\omega) = \frac{1}{2\mu\kappa^2(k_d^2(\omega)-k_s^2(\omega))k_d(\omega)}
+        \end{equation*}
+        \begin{equation*}
+            k_s^2(\omega) = \frac{-c^2-2i\omega\sigma_1+\sqrt{\Delta(\omega)}}{2\kappa^2} \text{ et } k_d^2(\omega) =\frac{-c^2-2i\omega\sigma_1-\sqrt{\Delta(\omega)}}{2\kappa^2}
+        \end{equation*}
+
+        \end{frame}
+        \begin{frame}
+        \frametitle{Décomposition en élément simple}
+        Donc:
+               \begin{align*}
+                   \hat{h}(x,\omega)&=-ia_s(\omega)e^{ik_s(\omega)x}u(-x) - ia_s(\omega)e^{-ik_s(\omega)x}u(x)\\
+                   &-ia_d(\omega)e^{ik_d(\omega)x}u(-x) - ia_d(\omega)e^{-ik_d(\omega)x}u(x)
+               \end{align*}
+        {\centering \textbf{Si $\bm{\omega = 0}$} \par}
+        \begin{equation*}
+            H(k,\omega=0) = \frac{1}{\mu k^2(c^2+\kappa^2k^2)}=\frac{1/\mu c^2}{k^2}  +i\frac{\kappa}{2\mu c^3}\left( \frac{1}{k-i\frac{c}{\kappa}} - \frac{1}{k+i\frac{c}{\kappa}} \right)
+        \end{equation*}
+        \importantbox{$H(k=0, \omega=0)$ n'est pas défini !}
+        % Donc
+        % \begin{equation*}
+        %     \hat{h}(x,\omega=0)=-\frac{|x|}{2\mu c^2}  - \frac{\kappa}{2\mu c^3}\left( e^{-\frac{c}{\kappa}x}u(x) +e^{\frac{c}{\kappa}x}u(-x)\right)
+        % \end{equation*}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Retour dans le domaine spatiaux-temporel}
+        \begin{equation*}
+            Y(k, \omega) = H(k, \omega)F(k, \omega)
+        \end{equation*}
+        Donc
+        \begin{equation*}
+            \hat{y}(x, \omega) = (\hat{h}*_x\hat{f})(x, \omega) = (\hat{h}*_x\delta_{x_p})(x, \omega) \hat{\varphi}(\omega) = \hat{h}(x-x_p, \omega)\hat{\varphi}(\omega)
+        \end{equation*}
+        Finalement
+        \begin{equation*}
+            y(x,t) = \int_{-\infty}^{+\infty}{\varphi(t-u)h(x-x_p,u)du}
+        \end{equation*}
+        \begin{align*}
+            &h(x,t) = \\
+            &\frac1{2\pi}\sum_{j \in \{s,d\}}{\int_{-\infty}^{+\infty}{g_j(\omega)e^{i(k_j(\omega)x + \omega t)}u(-x) + g_j(\omega)e^{i(\omega t-k_j(\omega)x)}u(x)d\omega}}
+        \end{align*}
+        \end{frame}
+
+        \begin{frame}
+        \frametitle{Simplification}
+        {\small
+            \begin{equation*}
+                k(\omega) = \frac{\omega}{c(\omega)} - i\alpha(\omega)
+            \end{equation*}
+        }
+        \begin{figure}[H]
+          \centering
+          \resizebox{0.98\linewidth}{!}{\input{Images/wav_vars.pgf}}
+        \end{figure}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Simplification}
+        \begin{equation*}
+            Q = \left | \frac{g_d(\omega)e^{i(\omega t - k_d(\omega)x)}}{g_s(\omega)e^{i(\omega t - k_s(\omega)x)}} \right |
+              = \left | \frac{g_d(\omega)}{g_s(\omega)} \right | e^{(\alpha_s - \alpha_d)x}
+        \end{equation*}
+        \begin{figure}[H]
+            \includegraphics[width=\textwidth]{Images/Q.png}
+        \end{figure}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Simplification}
+                \begin{equation*}
+                    h(x,t) = \frac1{2\pi}\sum_{j \in \{s,d\}}{\int_{-\infty}^{+\infty}{g_j(\omega)e^{i(k_j(\omega)x + \omega t)}u(-x) + g_j(\omega)e^{i(\omega t-k_j(\omega)x)}u(x)d\omega}}
+                \end{equation*}
+                \end{frame}
+        \begin{frame}
+        \frametitle{Simplification}
+        \begin{equation*}
+            h(x,t) = \frac1{2\pi}\sum_{j \in \{s,\textcolor{red}{\xcancel{\color{black}d}}\}}{\int_{-\infty}^{+\infty}{g_j(\omega)e^{i(k_j(\omega)x + \omega t)}u(-x) + g_j(\omega)e^{i(\omega t-k_j(\omega)x)}u(x)d\omega}}
+        \end{equation*}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Simplification}
+            \underline{Domaine temporel}:
+            \begin{equation*}
+                h(x,t) = \frac1{2\pi}\int_{-\infty}^{+\infty}{g_s(\omega)e^{i(\omega t-k_s(\omega)|x|)}d\omega}
+            \end{equation*}
+            \underline{Domaine fréquentiel}:
+            \begin{equation*}
+                \hat{h}(x, \omega) = g_s(\omega)e^{-ik_s(\omega)|x|}
+            \end{equation*}
+            \underline{Structure de morphisme}:
+            \begin{align*}
+                \hat{y}(x + d, \omega) &= \hat{\varphi}(\omega)\hat{h}(x-x_p+d, \omega) \\
+                                 &= \hat{\varphi}(\omega)g_s(\omega)e^{-ik_s(\omega)(x-x_p+d)} \\
+                                 &= \hat{y}(x, \omega)e^{-ik_s(\omega)d}
+            \end{align*}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Conditions limites}
+        \begin{figure}[H]
+            \includegraphics[width=\textwidth]{Images/Ducasse.png}
+        \end{figure}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Problème pour $\omega = 0$}
+        \begin{equation*}
+            \hat{y}(x, \omega) = \hat{\varphi}(\omega)g_s(\omega)e^{-ik_s(\omega)|x-x_p|}
+        \end{equation*}
+        On pose $\hat{\varphi}(\omega) = \frac{\hat{\psi}(\omega)}{g_s(\omega)}$ \\
+        Ainsi:
+        \begin{equation*}
+            \hat{y}(x, \omega) = \hat{\psi}(\omega)e^{-ik_s(\omega)|x-x_p|}
+        \end{equation*}
+        Par continuité, on a:
+        \begin{equation*}
+            \forall x \in [0, L], \hat{y}(x, \omega=0) = \hat{\psi}(\omega=0)
+        \end{equation*}
+         On remarque aussi que: $\hat{y}(x_p, \omega) = \hat{\psi}(\omega)$
+    \end{frame}
+    \begin{frame}
+        \frametitle{Exitation}
+          \begin{figure}[H]
+                  \centering
+                  \resizebox{0.98\linewidth}{4.3cm}{\textbf{\input{Images/exitation.pgf}}}
+          \end{figure}
+          \begin{figure}[H]
+                  \centering
+                  \resizebox{0.98\linewidth}{!}{\input{Images/pluck.pgf}}
+          \end{figure}
+    \end{frame}
+    \begin{frame}
+    \frametitle{Comparaison}
+    \centering
+    \begin{columns}[c]
+        \column{0.35\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{Images/guitare_photo.jpeg} % Remplace par ton image
+            \vspace{0.9cm}
+            \vfill
+            \textbf{Son enregistré}
+
+        \column{0.1\textwidth}
+            \centering
+            \color{red}{\Huge \textbf{vs}}
+
+        \column{0.55\textwidth}
+            \centering
+            {\scriptsize
+            \begin{equation*}
+            \dfrac{\partial^2y}{\partial  t^2}+2\sigma_0\dfrac{\partial y}{\partial t} - 2\sigma_1 \dfrac{\partial^3y}{\partial t \partial x^2} - c^2\dfrac{\partial ^2y}{\partial x^2} + \kappa^2\dfrac{\partial ^4y}{\partial x^4} = \dfrac 1\mu f
+            \end{equation*}
+            }
+            \vspace{0.5cm}
+            Paramètres: \\
+            {\scriptsize
+            \begin{tabular}{|c|c|c|} \hline
+                \rowcolor{jaune} % Fond gris clair pour la première ligne
+                \textbf{Grandeur} & \textbf{Valeur} & \textbf{Unité} \\ \hline
+                $L$ (longueur) & 0.65 & m \\ \hline
+                $\mu$ & 0.001 & kg/m \\ \hline
+                $T$ & 103.06 & N \\ \hline
+                $\sigma_0$ & 1.1 & $\text{s}^{-1}$ \\ \hline
+                $\sigma_1$ & 0.009 & $\text{m}^2\text{s}^{-1}$ \\ \hline
+                $\kappa$ & 1 & $\text{m}^2\text{s}^{-1}$ \\ \hline
+                $x_p$ & 0.2 & m \\ \hline
+                $x_l$ & 0.3 & m \\ \hline
+            \end{tabular}
+            }
+            \\
+            \vspace{1.8cm}
+            \textbf{Son synthétisé}
+    \end{columns}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Amplitude}
+        \begin{columns}
+        \column{0.5\textwidth}
+        \begin{figure}[H]
+            \centering
+            \resizebox{\linewidth}{!}{\input{Images/si_gen.pgf}}
+            \caption*{Signal généré}
+        \end{figure}
+
+        \column{0.5\textwidth}
+        \begin{figure}[H]
+            \centering
+            \resizebox{\linewidth}{!}{\input{Images/si_sample.pgf}}
+            \caption*{Signal enregistré}
+        \end{figure}
+        \end{columns}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Sonogramme}
+        \begin{columns}
+            \column{0.5\textwidth}
+            \begin{figure}[H]
+                \includegraphics[width=\textwidth]{Images/sono_gen.png}
+                \caption*{Signal généré}
+            \end{figure}
+            \column{0.5\textwidth}
+            \begin{figure}[H]
+                \includegraphics[width=\textwidth]{Images/sono_sample.png}
+                \caption*{Signal enregistré}
+            \end{figure}
+        \end{columns}
+    \end{frame}
+    \begin{frame}
+    \frametitle{Spectrogramme}
+    \begin{columns}
+    \column{0.5\textwidth}
+    \begin{figure}[H]
+            \centering
+            \resizebox{0.98\linewidth}{!}{\input{Images/spectre_gen_zoom.pgf}}
+            \caption*{Signal généré}
+    \end{figure}
+
+    \column{0.5\textwidth}
+    \begin{figure}[H]
+            \centering
+            \resizebox{0.98\linewidth}{!}{\input{Images/spectre_sample_zoom.pgf}}
+            \caption*{Signal enregistré}
+    \end{figure}
+
+    \end{columns}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Fin}
+        \centering
+        \Large{Quelques sons générés:}\\
+        \vfill
+        \qrcode[height=4cm]{https://1drv.ms/f/c/fa04c6a1173ba5a0/IgBmTNnZROv-R5DGZETEzBP5AatK9oSq6VyNq7yhePAsdf8?e=IaSlzs}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{MFCC (Mel Frequency Cepstral Coeficients)}
+        \begin{figure}[H]
+            \includegraphics[width=\textwidth]{Images/MFCC.png}
+        \end{figure}
+        \end{frame}
+
+\end{document}

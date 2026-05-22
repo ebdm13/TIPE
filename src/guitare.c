@@ -261,7 +261,6 @@ signal_t* preset_2(signal_t* input, float f){
 signal_t* preset_3(signal_t* input, float f){
     float l = 0.65;
     float t = 4 * 0.001 * l * l * f * f;
-
     sp_t p = {0.4, 0.2, 0.001, l, t, 2,0.009, 1}; // C4
     return simple_loop(input, &p, 1000);
 }
@@ -270,7 +269,8 @@ signal_t* preset_4(signal_t* input, float f){
     float l = 0.65;
     float t = 4 * 0.001 * l * l * f * f;
 
-    sp_t p = {0.4, 0.2, 0.001, l, t, 1.1,0.009, 1}; // C4
+    printf("t: %f\n", t);
+    sp_t p = {0.2, 0.3, 0.001, l, t, 1.1,0.009, 1}; // C4
     return simple_loop(input, &p, 2000);
 }
 
@@ -339,7 +339,7 @@ int main(){
 
     clock_t start = clock();
     // signal_t* s = simple_loop(in, &p, 5000);
-    morceau_1(preset_4);
+    // morceau_1(preset_4);
     signal_t* in = triangle(4, 0.4, 0.001, 0.005, 0, 44100);
     write_data("triangle.bin", in);
     signal_t* s = preset_4(in, 246.94);

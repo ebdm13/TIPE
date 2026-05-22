@@ -13,6 +13,7 @@ signal_t* karplus_strong(float f_0, float duree, int samplerate, float g){
     signal_t* s = empty_signal(nb_samples, samplerate);
     float prev = dl->content[dl->ptr];
     float current = prev;
+
     for (int i = 0; i < nb_samples; i++) {
         float res = (prev + current)/2;
         prev = current;

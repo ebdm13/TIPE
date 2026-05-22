@@ -87,7 +87,7 @@ travail réalisé en \couleur{monôme}\\[0.4cm]
 \end{frame}
 
 
-\begin{frame}
+\begin{frame}[fragile]
 	\frametitle{La synthèse par guide d'onde ?}
 	\begin{columns}
 
@@ -125,6 +125,28 @@ travail réalisé en \couleur{monôme}\\[0.4cm]
     \draw[->, semithick] (0, -1.8) -- (plus.south);
     \draw[-, semithick] (plus.west) -- (-2.7, -1) -- (-2.7, 0);
     \end{tikzpicture}
+    \begin{minted}[fontsize=\tiny]{c}
+    signal_t* karplus_strong(float f_0, float duree, int samplerate){
+        int size = samplerate / f_0;
+        int nb_samples = duree * samplerate;
+        dl_t* dl = empty_delayline(size);
+        for (int i = 0; i < size; i++) {
+            push(dl, 2 * ((float)(rand()) / RAND_MAX) - 1);
+        }
+        signal_t* s = empty_signal(nb_samples, samplerate);
+        float prev = dl->content[dl->ptr];
+        float current = prev;
+
+        for (int i = 0; i < nb_samples; i++) {
+            float res = (prev + current)/2;
+            prev = current;
+            current = push(dl, res);
+            s->content[i] = res;
+        }
+        free_delayline(dl);
+        return s;
+    }
+    \end{minted}
 
     \end{column}
 
@@ -220,7 +242,7 @@ Conditions limites:
 Avec les conditions initiales et limites, on obtient:
 \begin{itemize}
 	\item $g(x) = -f(-x)$
-	\item $y(x_0, \bullet)$ est de période $T_0 = \frac{2L}c$
+	\item $t \mapsto y(x_0, t)$ est de période $T_0 = \frac{2L}c$
 	\item $$f(x) = \frac {s_0(x)}2 + \frac 1{2c} \int_0^x{v_0(u) \rm{d}u} + f(0)$$
 	\item \begin{equation*}
             \begin{cases}
@@ -469,62 +491,20 @@ Avec les conditions initiales et limites, on obtient:
         \begin{equation*}
             \mathcal{F}(y)(x,\xi) = \hat{y}(x, \xi) = \int_{-\infty}^{+\infty}{y(x,t)e^{-i\xi t}dt}
         \end{equation*}
+        \vfill
         $\xi = \omega$ pour une transformée temporelle\\
         $\xi = k$ pour une transformée spatiale\\
+        \vfill
         Inverse:
         \begin{equation*}
             y(x,t) = \frac{1}{2\pi}\int_{-\infty}^{+\infty}{\hat{y}(x,\xi)e^{i\xi t}d\xi}
         \end{equation*}
-        Convolution
-        \begin{equation*}
-        (f * g)(x) = \int_{-\infty}^{+\infty}{f(t)g(x-t)dt} = \int_{-\infty}^{+\infty}{f(x-t)g(t)dt}
-        \end{equation*}
         \end{frame}
         \begin{frame}
-        \frametitle{Deux fonctions utiles}
-        \begin{columns}[t]
-        \begin{column}{0.5\textwidth}
-        \center{Distribution de Dirac: $\delta$}
+        \frametitle{Distribution de Dirac}
         \begin{figure}[H]
-            \includegraphics[width=50mm]{Images/dirac.png}
+            \includegraphics[width=80mm]{Images/dirac.png}
         \end{figure}
-        \begin{equation*}
-            \delta * f = f * \delta = f
-        \end{equation*}
-        \end{column}
-        \hfill
-        \vrule width 0.5pt
-        \hfill
-        \begin{column}{0.5\textwidth}
-        \center{Fonction de Heaviside: $u$}
-        \begin{figure}[H]
-            \includegraphics[width=50mm]{Images/heaviside.png}
-        \end{figure}
-        \begin{equation*}
-        u(x) = \begin{cases}
-                 1 &\text{ si } x > 0\\
-                 \frac12 &\text{ si } x = 0\\
-                 0 &\text{ si } x < 0
-               \end{cases}
-        \end{equation*}
-        \end{column}
-        \end{columns}
-        \end{frame}
-        \begin{frame}
-        \frametitle{Quelques proriétées}
-        \begin{itemize}
-        \item $\mathcal{F}(f+\lambda g) = \mathcal{F}(f) + \lambda\mathcal{F}(g)$
-        \item $\mathcal{F}(\frac{\partial f}{\partial x}) = i\xi\mathcal{F}(f)$
-        \item $\mathcal{F}(f*g) = \mathcal{F}(f)\cdot\mathcal{F}(g)$
-        % \item $\mathcal{F}(x \mapsto f(x-a)) = \mathcal{F}(f)e^{-ia\xi}$
-        % \item \begin{equation*}
-        % \mathcal{F}^{-1} \left( \frac{1}{\xi + a +ib} \right)=\begin{cases}
-        %  i\,e^{-i(a+ib)x}\,u(x), & b<0\\[6pt]
-        %  -i\,e^{-i(a+ib)x}\,u(-x), & b>0\\[6pt]
-        %  i\,e^{-iax}\,\dfrac{u(x)-u(-x)}{2}=ie^{-iax}\frac{sgn(x)}{2}, & b=0
-        % \end{cases}
-        % \end{equation*}
-        \end{itemize}
         \end{frame}
         \begin{frame}
         \frametitle{Deuxième modélisation}
@@ -557,76 +537,230 @@ Avec les conditions initiales et limites, on obtient:
            \end{equation*}
            On suppose:
             \begin{equation*}
-                \sigma_1c^2 \neq 2\kappa^2\sigma_0
+                \boxed{\sigma_1c^2 \neq 2\kappa^2\sigma_0 \text{ et } \omega \neq 0}
             \end{equation*}
         \end{frame}
         \begin{frame}
-        \frametitle{Décomposition en élément simple}
-        $H(k, \omega)$ admet 4 pôles: $k_s$, $k_d$, $-k_s$ et -$k_d$.\\
-        Ils sont distincts ssi $k_s \neq k_d$, $k_s \neq 0$ et $k_d \neq 0$\\
-        Une condition suffisante est $\sigma_1c^2 \neq 2\kappa^2\sigma_0$ et $\omega \neq 0$\\
-        \begin{center}
-            \textbf{Si $\bm{\omega \neq 0}$}
-        \end{center}
+        \frametitle{Transformée inverse}
+        $H(k, \omega)$ admet 4 pôles distincts: $k_s$, $k_d$, $-k_s$ et -$k_d$.\\
+        On obtient:
         \begin{equation*}
-            H(k,\omega)=\frac{a_s(\omega)}{k-k_s} -\frac{a_s(\omega)}{k+k_s} + \frac{a_d(\omega)}{k-k_d} -\frac{a_d(\omega)}{k+k_d}
+            \hat{h}(x,\omega)=g_s(\omega)e^{-ik_s(\omega)|x|} + g_d(\omega)e^{-ik_d(\omega)|x|}
+        \end{equation*}
+        \begin{equation*}
+            \hat{y}(x, \omega) = \hat{h}(x-x_p, \omega)\hat{\varphi}(\omega)
         \end{equation*}
         avec
         \begin{equation*}
-            a_s(\omega) = \frac{1}{2\mu\kappa^2(k_s^2-k_d^2)k_s} \text{ et } a_d(\omega) = \frac{1}{2\mu\kappa^2(k_d^2-k_s^2)k_d}
+            g_s(\omega) = -\frac{i}{2\mu\kappa^2(k_s^2(\omega)-k_d^2(\omega))k_s(\omega)} \text{ et } g_d(\omega) = -\frac{i}{2\mu\kappa^2(k_d^2(\omega)-k_s^2(\omega))k_d(\omega)}
         \end{equation*}
         \begin{equation*}
-            k_s^2 = \frac{-4i(\sigma_1c^2-2\kappa^2\sigma_0)+\sqrt{\Delta(\omega)}}{2\kappa^2} \text{ et } k_d^2=\frac{-4i(\sigma_1c^2-2\kappa^2\sigma_0)-\sqrt{\Delta(\omega)}}{2\kappa^2}
+            k_s(\omega) = \sqrt{\frac{-c^2-2i\omega\sigma_1+\sqrt{\Delta(\omega)}}{2\kappa^2}} \text{ et } k_d(\omega) = \sqrt{\frac{-c^2-2i\omega\sigma_1-\sqrt{\Delta(\omega)}}{2\kappa^2}}
+        \end{equation*}
+        tel que
+        \begin{equation*}
+            \mathfrak{Im}(k_s) < 0 \text{ et } \mathfrak{Im}(k_d) < 0
         \end{equation*}
 
-        \end{frame}
-        \begin{frame}
-        \frametitle{Décomposition en élément simple}
-        Donc:
-               \begin{align*}
-                   \hat{h}(x,\omega)&=-ia_s(\omega)e^{ik_s(\omega)x}u(-x) - ia_s(\omega)e^{-ik_s(\omega)}u(x)\\
-                   &-ia_d(\omega)e^{ik_d(\omega)x}u(-x) - ia_d(\omega)e^{-ik_d(\omega)}u(x)
-               \end{align*}
-        {\centering \textbf{Si $\bm{\omega = 0}$} \par}
-        \begin{equation*}
-            H(k,\omega=0) = \frac{1}{\mu k^2(c^2+\kappa^2k^2)}=\frac{1/\mu c^2}{k^2}  +i\frac{\kappa}{2\mu c^3}\left( \frac{1}{k-i\frac{c}{\kappa}} - \frac{1}{k+i\frac{c}{\kappa}} \right)
-        \end{equation*}
-        Donc
-        \begin{equation*}
-            \hat{h}(x,\omega=0)=-\frac{|x|}{2\mu c^2}  - \frac{\kappa}{2\mu c^3}\left( e^{-\frac{c}{\kappa}x}u(x) +e^{\frac{c}{\kappa}x}u(-x)\right)
-        \end{equation*}
         \end{frame}
         \begin{frame}
         \frametitle{Retour dans le domaine spatiaux-temporel}
         \begin{equation*}
-            Y(k, \omega) = H(k, \omega)F(k, \omega)
+            h(x,t) = \frac1{2\pi}\int_{-\infty}^{+\infty}{g_s(\omega)e^{i(\omega t - k_s(\omega)|x|)} + g_d(\omega)e^{i(\omega t-k_d(\omega)|x|)}d\omega}
         \end{equation*}
-        Donc
-        \begin{equation*}
-            \hat{y}(x, \omega) = (\hat{h}*_x\hat{f})(x, \omega) = (\hat{h}*_x\delta)(x, \omega) \hat{\varphi}(\omega) = \hat{h}(x, \omega)\hat{\varphi}(\omega)
-        \end{equation*}
-        Finalement
-        \begin{equation*}
-            y(x,t) = (h *_t \varphi)(x,t) = \int_{-\infty}^{+\infty}{\varphi(t-u)h(x,u)du}
-        \end{equation*}
-        \begin{align*}
-            &h(x,t) = \\
-            &\frac1{2\pi}\sum_{j \in \{s,d\}}{\int_{-\infty}^{+\infty}{g_j(\omega)e^{i(k_j(\omega)x + \omega t)}u(-x) + g_j(\omega)e^{i(-k_j(\omega)x + \omega t)}u(x)d\omega}}
-        \end{align*}
+        \end{frame}
+
+        \begin{frame}
+        \frametitle{Simplification}
+        {\small
+            \begin{equation*}
+                k(\omega) = \frac{\omega}{c(\omega)} - i\alpha(\omega)
+            \end{equation*}
+        }
+        \begin{figure}[H]
+          \centering
+          \resizebox{0.98\linewidth}{!}{\input{Images/wav_vars.pgf}}
+        \end{figure}
         \end{frame}
         \begin{frame}
+        \frametitle{Simplification}
+        \begin{equation*}
+            Q = \left | \frac{g_d(\omega)e^{i(\omega t - k_d(\omega)x)}}{g_s(\omega)e^{i(\omega t - k_s(\omega)x)}} \right |
+              = \left | \frac{g_d(\omega)}{g_s(\omega)} \right | e^{(\alpha_s - \alpha_d)x}
+        \end{equation*}
+        \begin{figure}[H]
+            \includegraphics[width=\textwidth]{Images/Q.png}
+        \end{figure}
+        \end{frame}
+        \begin{frame}
+            \frametitle{Simplification}
+            \begin{equation*}
+                h(x,t) = \frac1{2\pi}\int_{-\infty}^{+\infty}{g_s(\omega)e^{i(\omega t - k_s(\omega)|x|)} + g_d(\omega)e^{i(\omega t-k_d(\omega)|x|)}d\omega}
+            \end{equation*}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Simplification}
+        \begin{equation*}
+            h(x,t) = \frac1{2\pi}\int_{-\infty}^{+\infty}{g_s(\omega)e^{i(\omega t - k_s(\omega)|x|)} +
+                        \textcolor{red}{\xcancel{\color{black}g_d(\omega)e^{i(\omega t-k_d(\omega)|x|)}}}d\omega}
+        \end{equation*}
+        \end{frame}
+        \begin{frame}
+            \frametitle{Simplification}
+            \begin{equation*}
+                h(x,t) = \frac1{2\pi}\int_{-\infty}^{+\infty}{g_s(\omega)e^{i(\omega t - k_s(\omega)|x|)}d\omega}
+            \end{equation*}
+        \end{frame}
+        \begin{frame}
+        \frametitle{Conséquences}
+            \underline{Réécriture de $\hat{y}$}:
+            \begin{equation*}
+                \hat{y}(x, \omega) = \hat{\varphi}(\omega)\hat{h}(x-x_p, \omega) = \hat{\varphi}(\omega)g_s(\omega)e^{-ik_s(\omega)|x-x_p|}
+            \end{equation*}
+            \vfill
+            \underline{problème en $\omega = 0$}: \\
+            \vfill
+            On pose $\hat{\varphi}(\omega) = \frac{\hat{\psi}(\omega)}{g_s(\omega)}$ ainsi:
+                        $\hat{y}(x, \omega) = \hat{\psi}(\omega)e^{-ik_s(\omega)|x-x_p|}$ \\
+            Par continuité, on a:
+            \begin{equation*}
+                \forall x \in [0, L], \hat{y}(x, \omega=0) = \hat{\psi}(\omega=0)
+            \end{equation*}
+            On remarque aussi que: $\hat{y}(x_p, \omega) = \hat{\psi}(\omega)$ \\
+            \vfill
+            \underline{Structure de morphisme}:
+            \[
+            \begin{cases}
+                \hat{y}(x + d, \omega) = \hat{y}(x, \omega)e^{-ik_s(\omega)d} & \text{ si } x \ge x_p \\
+                \hat{y}(x-d, \omega) = \hat{y}(x, \omega)e^{-ik_s(\omega)d} & \text{ si } x \le x_p
+            \end{cases}
+            \]
+    \end{frame}
+    \begin{frame}
+        \frametitle{Exitation}
+          \begin{figure}[H]
+                  \centering
+                  \resizebox{0.98\linewidth}{4.3cm}{\textbf{\input{Images/exitation.pgf}}}
+          \end{figure}
+          \begin{figure}[H]
+                  \centering
+                  \resizebox{0.98\linewidth}{!}{\input{Images/pluck.pgf}}
+          \end{figure}
+    \end{frame}
+    \begin{frame}
         \frametitle{Conditions limites}
         \begin{figure}[H]
             \includegraphics[width=\textwidth]{Images/Ducasse.png}
         \end{figure}
-        \end{frame}
-        \begin{frame}
-            \frametitle{Fin}
+    \end{frame}
+    \begin{frame}
+    \frametitle{Comparaison}
+    \centering
+    \begin{columns}[c]
+        \column{0.35\textwidth}
             \centering
-            \Large{Quelques sons générés:}\\
+            \includegraphics[width=\textwidth]{Images/guitare_photo.jpeg} % Remplace par ton image
+            \vspace{0.9cm}
             \vfill
-            \qrcode[height=4cm]{https://1drv.ms/f/c/fa04c6a1173ba5a0/IgBmTNnZROv-R5DGZETEzBP5AatK9oSq6VyNq7yhePAsdf8?e=IaSlzs}
-        \end{frame}
+            \textbf{Son enregistré}
 
+        \column{0.1\textwidth}
+            \centering
+            \color{red}{\Huge \textbf{vs}}
+
+        \column{0.55\textwidth}
+            \centering
+            {\scriptsize
+            \begin{equation*}
+            \dfrac{\partial^2y}{\partial  t^2}+2\sigma_0\dfrac{\partial y}{\partial t} - 2\sigma_1 \dfrac{\partial^3y}{\partial t \partial x^2} - c^2\dfrac{\partial ^2y}{\partial x^2} + \kappa^2\dfrac{\partial ^4y}{\partial x^4} = \dfrac 1\mu f
+            \end{equation*}
+            }
+            \vspace{0.5cm}
+            Paramètres: \\
+            {\scriptsize
+            \begin{tabular}{|c|c|c|} \hline
+                \rowcolor{jaune} % Fond gris clair pour la première ligne
+                \textbf{Grandeur} & \textbf{Valeur} & \textbf{Unité} \\ \hline
+                $L$ (longueur) & 0.65 & m \\ \hline
+                $\mu$ & 0.001 & kg/m \\ \hline
+                $T$ & 103.06 & N \\ \hline
+                $\sigma_0$ & 1.1 & $\text{s}^{-1}$ \\ \hline
+                $\sigma_1$ & 0.009 & $\text{m}^2\text{s}^{-1}$ \\ \hline
+                $\kappa$ & 1 & $\text{m}^2\text{s}^{-1}$ \\ \hline
+                $x_p$ & 0.2 & m \\ \hline
+                $x_l$ & 0.3 & m \\ \hline
+            \end{tabular}
+            }
+            \\
+            \vspace{1.8cm}
+            \textbf{Son synthétisé}
+    \end{columns}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Amplitude}
+        \begin{columns}
+        \column{0.5\textwidth}
+        \begin{figure}[H]
+            \centering
+            \resizebox{\linewidth}{!}{\input{Images/si_gen.pgf}}
+            \caption*{Signal généré}
+        \end{figure}
+
+        \column{0.5\textwidth}
+        \begin{figure}[H]
+            \centering
+            \resizebox{\linewidth}{!}{\input{Images/si_sample.pgf}}
+            \caption*{Signal enregistré}
+        \end{figure}
+        \end{columns}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Sonogramme}
+        \begin{columns}
+            \column{0.5\textwidth}
+            \begin{figure}[H]
+                \includegraphics[width=\textwidth]{Images/sono_gen.png}
+                \caption*{Signal généré}
+            \end{figure}
+            \column{0.5\textwidth}
+            \begin{figure}[H]
+                \includegraphics[width=\textwidth]{Images/sono_sample.png}
+                \caption*{Signal enregistré}
+            \end{figure}
+        \end{columns}
+    \end{frame}
+    \begin{frame}
+    \frametitle{Spectrogramme}
+    \begin{columns}
+    \column{0.5\textwidth}
+    \begin{figure}[H]
+            \centering
+            \resizebox{0.98\linewidth}{!}{\input{Images/spectre_gen_zoom.pgf}}
+            \caption*{Signal généré}
+    \end{figure}
+
+    \column{0.5\textwidth}
+    \begin{figure}[H]
+            \centering
+            \resizebox{0.98\linewidth}{!}{\input{Images/spectre_sample_zoom.pgf}}
+            \caption*{Signal enregistré}
+    \end{figure}
+
+    \end{columns}
+    \end{frame}
+    \begin{frame}
+        \frametitle{Fin}
+        \centering
+        \Large{Quelques sons générés:}\\
+        \vfill
+        \qrcode[height=4cm]{https://1drv.ms/f/c/fa04c6a1173ba5a0/IgBmTNnZROv-R5DGZETEzBP5AatK9oSq6VyNq7yhePAsdf8?e=IaSlzs}
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{MFCC (Mel Frequency Cepstral Coeficients)}
+        \begin{figure}[H]
+            \includegraphics[width=\textwidth]{Images/MFCC.png}
+        \end{figure}
+        \end{frame}
 
 \end{document}

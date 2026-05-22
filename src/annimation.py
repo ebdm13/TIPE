@@ -3,14 +3,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def read_data(filename):
-    with open(filename, "rb") as f:
-        samplerate = np.fromfile(f, np.int32, 1)[0]
-        size = np.fromfile(f, np.int32, 1)[0]
-        data = np.fromfile(f, np.float32, size)
-    return samplerate, size, data
-
-
 def read_mult_data(filename):
     with open(filename, "rb") as f:
         samplerate = np.fromfile(f, np.int32, 1)[0]
@@ -28,7 +20,6 @@ def read_mult_data(filename):
 # Chargement des données
 # =========================
 
-_, _, tab1 = read_data("in.bin")
 sr, n, size, dx, tab = read_mult_data("out_mult.bin")
 
 t_end = size / sr

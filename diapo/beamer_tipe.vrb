@@ -1,0 +1,63 @@
+\frametitle{La synthèse par guide d'onde ?}
+	\begin{columns}
+
+	\begin{column}{0.4\textwidth}
+        \begin{figure}[H]
+            \includegraphics[width=50mm]{Images/KS.png}
+        \end{figure}
+    \end{column}
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \begin{column}{0.6\textwidth}
+    \begin{tikzpicture}[
+    >=triangle 60, draw=\caxe,
+    roundnode/.style={circle, draw, fill=white, semithick, minimum size=5mm, inner sep=0pt},
+    squarednode/.style={rectangle, draw, fill=white, semithick, minimum size=5mm, rounded corners=0.1pt},
+    trianglenode/.style={isosceles triangle, draw, semithick, minimum height=2mm,inner sep=0pt, shape border rotate=180},
+    ]
+
+    \node[squarednode, minimum width=4cm] (delay) {ligne de delai de taille N};
+    \node[roundnode, text=\caxe] (plus) at (0, -1) {+};
+    \node[squarednode] (onedelay) at (1.5, -1.8) {$z^{-1}$};
+    \node[trianglenode] (gain1) at (0.7, -1) {};
+    \node[trianglenode] (gain2) at (0.7, -1.8) {};
+    \node[above= 0.02 of gain1, font=\tiny] {1/2};
+    \node[above= 0.02 of gain2, font=\tiny] {1/2};
+    \node[font=\small] at (-2.7, 0.5) {$y(n)$};
+    \node[font=\small] at (3, 0.5) {$y(n-N)$};
+
+    \draw[->, semithick] (-2.7, 0) -- (delay.west);
+    \draw[-, semithick] (delay.east) -- (2.6, 0) -- (2.6, -1.8);
+    \draw[->, semithick] (2.6, -1.8) -- (onedelay.east);
+    \draw[-, semithick] (2.6, -1) -- (gain1.east);
+    \draw[->, semithick] (gain1.west) -- (plus.east);
+    \draw[-, semithick] (onedelay.west) -- (gain2.east);
+    \draw[-, semithick] (gain2.west) -- (0, -1.8);
+    \draw[->, semithick] (0, -1.8) -- (plus.south);
+    \draw[-, semithick] (plus.west) -- (-2.7, -1) -- (-2.7, 0);
+    \end{tikzpicture}
+    \begin{minted}[fontsize=\tiny]{c}
+    signal_t* karplus_strong(float f_0, float duree, int samplerate){
+        int size = samplerate / f_0;
+        int nb_samples = duree * samplerate;
+        dl_t* dl = empty_delayline(size);
+        for (int i = 0; i < size; i++) {
+            push(dl, 2 * ((float)(rand()) / RAND_MAX) - 1);
+        }
+        signal_t* s = empty_signal(nb_samples, samplerate);
+        float prev = dl->content[dl->ptr];
+        float current = prev;
+
+        for (int i = 0; i < nb_samples; i++) {
+            float res = (prev + current)/2;
+            prev = current;
+            current = push(dl, res);
+            s->content[i] = res;
+        }
+        free_delayline(dl);
+        return s;
+    }
+    \end{minted}
+
+    \end{column}
+
+    \end{columns}

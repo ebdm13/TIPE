@@ -1,8 +1,11 @@
 import sys
 
+import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.io import wavfile
+
+matplotlib.rcParams["pgf.texsystem"] = "pdflatex"
 
 
 def afficher_spectre(signal, fe):
@@ -39,7 +42,7 @@ def afficher_spectre(signal, fe):
     plt.plot(frequences, amplitudes)
     plt.xlabel("Fréquence (Hz)")
     plt.ylabel("Amplitude")
-    plt.title("Spectre du signal")
+    plt.title("Spectre du son enregistré")
     plt.grid(True)
     plt.show()
 

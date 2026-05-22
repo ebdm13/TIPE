@@ -1,9 +1,12 @@
 import sys
 
+import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import spectrogram
+
+matplotlib.rcParams["pgf.texsystem"] = "pdflatex"
 
 
 def afficher_sonogramme(fichier_wav):
@@ -34,7 +37,7 @@ def afficher_sonogramme(fichier_wav):
 
     plt.ylabel("Fréquence (Hz)")
     plt.xlabel("Temps (s)")
-    plt.title("Sonogramme")
+    plt.title("Sonogramme du son enregistré")
     plt.colorbar(label="Puissance (dB)")
     plt.tight_layout()
     plt.show()
